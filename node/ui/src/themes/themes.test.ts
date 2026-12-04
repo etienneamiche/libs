@@ -49,7 +49,7 @@ function contrast(fg: string, bg: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** Text and its background: WCAG AA asks for 4.5:1 on normal text. */
+/** Text and the backgrounds it is drawn on, colored text included: WCAG AA asks for 4.5:1 on normal text. */
 const textPairs = [
   ['foreground', 'background'],
   ['card-foreground', 'card'],
@@ -58,6 +58,10 @@ const textPairs = [
   ['secondary-foreground', 'secondary'],
   ['muted-foreground', 'muted'],
   ['muted-foreground', 'background'],
+  ['muted-foreground', 'card'],
+  ['muted-foreground', 'popover'],
+  ['primary', 'background'],
+  ['destructive', 'background'],
   ['accent-foreground', 'accent'],
   ['destructive-foreground', 'destructive'],
   ['sidebar-foreground', 'sidebar'],
