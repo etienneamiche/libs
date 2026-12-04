@@ -1,6 +1,6 @@
-/* Thème `tech` de @marblestudio/ui : outils techniques, admin, tableaux de bord : violet, dense et sobre.
-   Variables shadcn en oklch, à importer après `@marblestudio/ui/styles.css`.
-   Le mode sombre s'applique avec la classe `dark` sur un ancêtre (en général <html>). */
+/* `tech` theme of @marblestudio/ui: technical tools, admin, dashboards: violet, dense and sober.
+   shadcn variables in oklch, imported after `@marblestudio/ui/styles.css`.
+   Dark mode applies with the `dark` class on an ancestor (usually <html>). */
 
 :root {
   --radius: 0.5rem;

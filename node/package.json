@@ -10,7 +10,7 @@
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write --error-on-warnings .",
     "typecheck": "pnpm -r typecheck",
-    "build": "pnpm -r build",
+    "build": "pnpm -r build && pnpm -r --if-present test:dist",
     "test": "pnpm -r test"
   },
   "devDependencies": {

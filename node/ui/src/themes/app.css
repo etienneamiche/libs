@@ -1,6 +1,6 @@
-/* Thème `app` de @marblestudio/ui : applications classiques : bleu, aéré.
-   Variables shadcn en oklch, à importer après `@marblestudio/ui/styles.css`.
-   Le mode sombre s'applique avec la classe `dark` sur un ancêtre (en général <html>). */
+/* `app` theme of @marblestudio/ui: regular applications: blue, airy.
+   shadcn variables in oklch, imported after `@marblestudio/ui/styles.css`.
+   Dark mode applies with the `dark` class on an ancestor (usually <html>). */
 
 :root {
   --radius: 0.75rem;

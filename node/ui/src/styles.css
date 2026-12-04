@@ -1,11 +1,11 @@
-/* Feuille de base de @marblestudio/ui : Tailwind v4 et les variables shadcn reliées à ses couleurs.
-   Une app l'importe une fois, puis un seul thème :
+/* Base stylesheet of @marblestudio/ui: Tailwind v4, with the shadcn variables mapped to its colors.
+   An app imports it once, then a single theme:
      @import "@marblestudio/ui/styles.css";
      @import "@marblestudio/ui/themes/tech.css"; */
 
 @import "tailwindcss";
 
-/* Les classes utilisées par les composants du paquet sont générées dans l'app qui l'importe. */
+/* Generate, in the importing app, the classes used by this package's components. */
 @source "../dist";
 
 @custom-variant dark (&:where(.dark, .dark *));

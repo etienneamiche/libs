@@ -30,7 +30,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:dist": "node --input-type=module -e \"const m = await import('@marblestudio/ui'); if (typeof m.cn !== 'function') throw new Error('cn is not exported by dist');\""
   },
   "dependencies": {
     "clsx": "^2.1.1",

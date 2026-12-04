@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { cn } from './cn';
+import { cn } from './cn.js';
 
 describe('cn', () => {
-  it('garde la dernière classe en conflit', () => {
+  it('keeps the last of two conflicting classes', () => {
     expect(cn('px-2 text-sm', 'px-4')).toBe('text-sm px-4');
   });
 
-  it('ignore les valeurs fausses', () => {
+  it('drops falsy values', () => {
     expect(cn('a', false, undefined, null, 'b')).toBe('a b');
   });
 });
