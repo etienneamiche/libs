@@ -62,6 +62,8 @@ const textPairs = [
   ['muted-foreground', 'popover'],
   ['primary', 'background'],
   ['destructive', 'background'],
+  ['destructive', 'card'],
+  ['muted-foreground', 'accent'],
   ['accent-foreground', 'accent'],
   ['destructive-foreground', 'destructive'],
   ['sidebar-foreground', 'sidebar'],
