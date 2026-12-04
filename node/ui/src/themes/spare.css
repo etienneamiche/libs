@@ -1,0 +1,74 @@
+/* Thème `spare` de @marblestudio/ui : réserve pour un troisième usage : vert d'eau.
+   Variables shadcn en oklch, à importer après `@marblestudio/ui/styles.css`.
+   Le mode sombre s'applique avec la classe `dark` sur un ancêtre (en général <html>). */
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.985 0.006 165);
+  --foreground: oklch(0.21 0.018 165);
+  --card: oklch(1 0 165);
+  --card-foreground: oklch(0.21 0.018 165);
+  --popover: oklch(1 0 165);
+  --popover-foreground: oklch(0.21 0.018 165);
+  --primary: oklch(0.55 0.12 165);
+  --primary-foreground: oklch(0.985 0.006 165);
+  --secondary: oklch(0.955 0.012 165);
+  --secondary-foreground: oklch(0.25 0.018 165);
+  --muted: oklch(0.955 0.012 165);
+  --muted-foreground: oklch(0.52 0.024 165);
+  --accent: oklch(0.94 0.03 165);
+  --accent-foreground: oklch(0.32 0.096 165);
+  --destructive: oklch(0.577 0.215 27);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.915 0.012 165);
+  --input: oklch(0.915 0.012 165);
+  --ring: oklch(0.55 0.12 165);
+  --chart-1: oklch(0.55 0.12 165);
+  --chart-2: oklch(0.62 0.14 225);
+  --chart-3: oklch(0.6 0.13 315);
+  --chart-4: oklch(0.75 0.15 80);
+  --chart-5: oklch(0.62 0.19 30);
+  --sidebar: oklch(0.97 0.012 165);
+  --sidebar-foreground: oklch(0.21 0.018 165);
+  --sidebar-primary: oklch(0.55 0.12 165);
+  --sidebar-primary-foreground: oklch(0.985 0.006 165);
+  --sidebar-accent: oklch(0.94 0.03 165);
+  --sidebar-accent-foreground: oklch(0.32 0.096 165);
+  --sidebar-border: oklch(0.915 0.012 165);
+  --sidebar-ring: oklch(0.55 0.12 165);
+}
+
+.dark {
+  --background: oklch(0.17 0.018 165);
+  --foreground: oklch(0.96 0.006 165);
+  --card: oklch(0.21 0.018 165);
+  --card-foreground: oklch(0.96 0.006 165);
+  --popover: oklch(0.21 0.018 165);
+  --popover-foreground: oklch(0.96 0.006 165);
+  --primary: oklch(0.68 0.102 165);
+  --primary-foreground: oklch(0.17 0.018 165);
+  --secondary: oklch(0.27 0.024 165);
+  --secondary-foreground: oklch(0.96 0.006 165);
+  --muted: oklch(0.27 0.024 165);
+  --muted-foreground: oklch(0.71 0.024 165);
+  --accent: oklch(0.3 0.042 165);
+  --accent-foreground: oklch(0.92 0.024 165);
+  --destructive: oklch(0.704 0.191 22);
+  --destructive-foreground: oklch(0.17 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.68 0.102 165);
+  --chart-1: oklch(0.68 0.102 165);
+  --chart-2: oklch(0.7 0.13 225);
+  --chart-3: oklch(0.72 0.12 315);
+  --chart-4: oklch(0.8 0.14 80);
+  --chart-5: oklch(0.68 0.18 30);
+  --sidebar: oklch(0.21 0.018 165);
+  --sidebar-foreground: oklch(0.96 0.006 165);
+  --sidebar-primary: oklch(0.68 0.102 165);
+  --sidebar-primary-foreground: oklch(0.17 0.018 165);
+  --sidebar-accent: oklch(0.3 0.042 165);
+  --sidebar-accent-foreground: oklch(0.92 0.024 165);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.68 0.102 165);
+}

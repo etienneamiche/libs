@@ -1,0 +1,46 @@
+{
+  "name": "@marblestudio/ui",
+  "version": "0.1.0",
+  "description": "Thèmes et composants communs de l'écosystème services (Tailwind v4, shadcn/ui)",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./src/styles.css",
+    "./themes/tech.css": "./src/themes/tech.css",
+    "./themes/app.css": "./src/themes/app.css",
+    "./themes/spare.css": "./src/themes/spare.css"
+  },
+  "files": [
+    "dist",
+    "src/styles.css",
+    "src/themes/*.css"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etienneamiche/libs.git",
+    "directory": "node/ui"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.4.0"
+  },
+  "peerDependencies": {
+    "tailwindcss": "^4.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tailwindcss": "^4.3.5"
+  }
+}
