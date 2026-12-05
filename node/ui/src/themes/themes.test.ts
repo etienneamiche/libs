@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
@@ -64,6 +65,8 @@ const textPairs = [
   ['destructive', 'background'],
   ['destructive', 'card'],
   ['muted-foreground', 'accent'],
+  ['background', 'foreground'],
+  ['destructive', 'popover'],
   ['accent-foreground', 'accent'],
   ['destructive-foreground', 'destructive'],
   ['sidebar-foreground', 'sidebar'],

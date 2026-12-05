@@ -4,6 +4,8 @@
      @import "@marblestudio/ui/themes/tech.css"; */
 
 @import "tailwindcss";
+/* Enter and exit animations of the dialog, menu and tooltip (animate-in, fade-in-0, zoom-in-95…). */
+@import "tw-animate-css";
 
 /* Generate, in the importing app, the classes used by this package's components. */
 @source "../dist";
