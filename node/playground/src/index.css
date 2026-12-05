@@ -1,0 +1,2 @@
+/* The base stylesheet only: the theme is injected by the app, so it can be switched and edited. */
+@import "@marblestudio/ui/styles.css";

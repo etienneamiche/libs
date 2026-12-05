@@ -17,7 +17,9 @@ Dans la feuille principale de l'app, la base puis **un seul** thème :
 | `app`   | Applications classiques                    |
 | `spare` | Réserve, pour un troisième usage           |
 
-Chaque thème définit les variables de shadcn en oklch, en clair (`:root`) et en sombre (classe `dark` sur un ancêtre, en général `<html>`). Un test vérifie qu'aucun n'en oublie une, et que chaque paire texte/fond listée dans le test (`textPairs`) garde un contraste d'au moins 4,5:1. Une nouvelle combinaison utilisée par un composant s'ajoute à cette liste.
+Chaque thème définit les variables de shadcn en oklch, en clair (`:root`) et en sombre (classe `dark` sur un ancêtre, en général `<html>`). Un test vérifie qu'aucun n'en oublie une, et que chaque paire texte/fond de la liste `textPairs` garde un contraste d'au moins 4,5:1. Une nouvelle combinaison utilisée par un composant s'ajoute à cette liste.
+
+`@marblestudio/ui/theme-tools` expose ces règles au _playground_ et aux outils : `readThemeVariables` et `writeThemeVariables` (les variables d'un mode, lues ou réécrites sans toucher au reste du fichier), `parseOklch` et `formatOklch`, `contrastRatio`, `textPairs` et `minTextContrast`.
 
 ## Composants
 

@@ -8,7 +8,8 @@ Les bibliothèques communes de l'écosystème `services`, en un seul dépôt pub
 
 | Paquet | Dossier | Rôle |
 |---|---|---|
-| `@marblestudio/ui` | `node/ui` | Feuille de base Tailwind v4, thèmes `tech`, `app` et `spare` (variables shadcn en oklch), composants shadcn/ui communs, bouton de signalement `FeedbackButton`, utilitaire `cn` |
+| `@marblestudio/ui` | `node/ui` | Feuille de base Tailwind v4, thèmes `tech`, `app` et `spare` (variables shadcn en oklch), composants shadcn/ui communs, bouton de signalement `FeedbackButton`, utilitaire `cn`, outils de thème (`@marblestudio/ui/theme-tools`) |
+| `@marblestudio/playground` (privé) | `node/playground` | App Vite : la galerie des composants, et l'éditeur de thème avec son export |
 
 Une app importe `@marblestudio/ui/styles.css`, puis **un seul** thème. Les composants du paquet sont compilés dans `dist/`, et `styles.css` déclare ce dossier comme source de classes pour que Tailwind les génère dans l'app.
 
@@ -26,6 +27,8 @@ Une app importe `@marblestudio/ui/styles.css`, puis **un seul** thème. Les comp
 | **Aucun texte en dur** : libellés et textes lus par un lecteur d'écran passent par des props | Les apps traduisent avec react-i18next ; le paquet n'impose pas de langue | Des textes anglais par défaut, qui fuiraient dans une app française |
 | **`FeedbackButton` indisponible par `aria-disabled`** tant que `feedback` n'existe pas, sa raison en description accessible et en infobulle qui s'ouvre aussi au clic | Un bouton `disabled` ne reçoit ni survol, ni focus, ni toucher : rien n'expliquerait pourquoi il est indisponible | Masquer le bouton, ce qui cacherait la fonction à venir |
 | **Animations par `tw-animate-css`**, importé par `styles.css` | Les composants shadcn s'en servent pour ouvrir et fermer dialogues, menus et infobulles ; c'est la bibliothèque que shadcn recommande pour Tailwind v4 | `tailwindcss-animate`, un plugin JavaScript que Tailwind v4 ne charge plus par défaut |
+| **Outils de thème dans le paquet** (`theme-tools`) : lecture et écriture des variables, oklch, contraste, liste `textPairs` | Le test des thèmes et le *playground* appliquent la même règle des 4,5:1 | Un calcul dans chacun, qui finirait par diverger |
+| ***Playground* maison** (cadrage §11), qui lit les thèmes en texte brut (`?raw`) et injecte le thème édité dans une balise `<style>` | L'export est le fichier source réécrit variable par variable : sans modification, il lui est identique, et il remplace le fichier tel quel | Storybook : lourd, et sans éditeur de thème ; un export reconstruit de zéro, qui perdrait commentaires et ordre |
 | **Tests** : Vitest, Testing Library et jsdom, sur le comportement (rôles, noms accessibles) | Conventions du module `react` du harness | Les instantanés (snapshots), qui figent la structure |
 
 ## Données
