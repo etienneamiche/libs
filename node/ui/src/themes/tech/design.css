@@ -171,7 +171,6 @@
   --tech-mark: var(--tech-hazard);
   --tech-mark-width: 6px;
   color: var(--destructive-foreground);
-  padding-left: calc(1rem + 6px);
 }
 :root[data-theme="tech"] [data-slot="button"][data-variant="outline"] {
   --tech-edge: var(--primary);
@@ -210,7 +209,8 @@
     --tech-fill: var(--primary);
     color: var(--primary-foreground);
   }
-  :root[data-theme="tech"] [data-slot="button"][data-variant="ghost"]:not(:disabled):hover {
+  :root[data-theme="tech"]
+    [data-slot="button"][data-variant="ghost"]:not(:disabled, [aria-disabled="true"]):hover {
     --tech-edge: var(--border);
     --tech-fill: var(--secondary);
     color: var(--secondary-foreground);
@@ -259,7 +259,6 @@
   --tech-mark: var(--tech-hazard);
   --tech-mark-width: 4px;
   color: var(--destructive-foreground);
-  padding-left: calc(0.5rem + 4px);
 }
 :root[data-theme="tech"] [data-slot="badge"][data-variant="outline"] {
   --tech-edge: var(--border);
@@ -333,9 +332,24 @@
   :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) {
   --tech-fill: var(--popover);
 }
-/* Menu items show focus by their highlight. */
+/* Menu items show focus by their highlight, a solid accent bar rather than a faint tint. */
 :root[data-theme="tech"] [data-slot^="dropdown-menu-"]:focus-visible {
   outline: none;
+}
+:root[data-theme="tech"]
+  [data-slot^="dropdown-menu-"]:is([data-highlighted], [data-state="open"]):not(
+    [data-slot$="-content"]
+  ) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+:root[data-theme="tech"]
+  [data-slot="dropdown-menu-item"][data-variant="destructive"][data-highlighted] {
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+}
+:root[data-theme="tech"] [data-highlighted] [data-slot="dropdown-menu-shortcut"] {
+  color: inherit;
 }
 :root[data-theme="tech"]
   :is([data-slot="dropdown-menu-label"], [data-slot="dropdown-menu-shortcut"]) {
@@ -351,7 +365,7 @@
   font-family: var(--font-mono);
 }
 /* The arrow would stick out of the cut shape. */
-:root[data-theme="tech"] [data-slot="tooltip-content"] svg {
+:root[data-theme="tech"] [data-slot="tooltip-arrow"] {
   display: none;
 }
 

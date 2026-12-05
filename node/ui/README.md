@@ -27,6 +27,8 @@ import { useAppearance } from '@marblestudio/ui';
 const { palette, setPalette, mode, setMode } = useAppearance('tech');
 ```
 
+Sans `data-theme` sur `<html>`, la feuille du thème n'agit pas, et `useAppearance` ne le pose qu'après le premier rendu : l'app l'écrit donc aussi dans son `index.html` (`<html lang="fr" data-theme="tech">`), pour que la première image soit déjà dans le thème.
+
 `themeCatalog` liste les thèmes et leurs palettes ; `themeNames`, `defaultPalette(theme)` et `isPalette(theme, value)` en dérivent, avec les types `ThemeName`, `PaletteName` et `AppearanceMode`.
 
 ## Composants

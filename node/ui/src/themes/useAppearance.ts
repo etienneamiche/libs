@@ -67,11 +67,13 @@ export function useAppearance<T extends ThemeName>(theme: T) {
     root.classList.toggle('dark', dark);
   }, [current.theme, current.palette, dark]);
 
-  const update = (change: Partial<Pick<Appearance<T>, 'palette' | 'mode'>>) => {
-    const next = { ...current, ...change };
-    save(next);
-    setAppearance(next);
-  };
+  // From the latest state, so two changes in the same event both apply.
+  const update = (change: Partial<Pick<Appearance<T>, 'palette' | 'mode'>>) =>
+    setAppearance((previous) => {
+      const next = { ...(previous.theme === theme ? previous : load(theme)), ...change };
+      save(next);
+      return next;
+    });
 
   return {
     palette: current.palette,

@@ -1,7 +1,7 @@
 {
   "name": "@marblestudio/playground",
   "private": true,
-  "description": "Playground de thèmes de @marblestudio/ui : tous les composants, et un éditeur de thème",
+  "description": "Playground de thèmes de @marblestudio/ui : tous les composants, dans chaque thème, palette et mode",
   "type": "module",
   "scripts": {
     "dev": "vite",
