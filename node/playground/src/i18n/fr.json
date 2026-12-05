@@ -48,6 +48,7 @@
     },
     "disabled": "Désactivé",
     "add": "Ajouter",
+    "delete": "Supprimer",
     "alertTitle": "Information",
     "alertText": "Un message neutre pour l'utilisateur.",
     "alertErrorTitle": "Erreur",

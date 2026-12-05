@@ -332,14 +332,24 @@
   :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) {
   --tech-fill: var(--popover);
 }
-/* Menu items show focus by their highlight, a solid accent bar rather than a faint tint. */
-:root[data-theme="tech"] [data-slot^="dropdown-menu-"]:focus-visible {
+/* Menu items, not the trigger, show focus by their highlight: a solid accent bar rather than a
+   faint tint. */
+:root[data-theme="tech"]
+  :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"]
+  ):focus-visible {
   outline: none;
 }
 :root[data-theme="tech"]
-  [data-slot^="dropdown-menu-"]:is([data-highlighted], [data-state="open"]):not(
-    [data-slot$="-content"]
-  ) {
+  :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"]
+  ):is([data-highlighted], [data-state="open"]) {
   background: var(--primary);
   color: var(--primary-foreground);
 }

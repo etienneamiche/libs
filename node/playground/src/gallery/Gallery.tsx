@@ -43,7 +43,7 @@ import {
   TooltipTrigger,
   toast,
 } from '@marblestudio/ui';
-import { AlertCircleIcon, InfoIcon, PlusIcon } from 'lucide-react';
+import { AlertCircleIcon, InfoIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -98,6 +98,12 @@ export function Gallery() {
             ))}
             <Button size="icon" aria-label={t('gallery.add')}>
               <PlusIcon aria-hidden="true" />
+            </Button>
+            <Button variant="destructive" size="sm">
+              {t('gallery.variant.destructive')}
+            </Button>
+            <Button variant="destructive" size="icon" aria-label={t('gallery.delete')}>
+              <Trash2Icon aria-hidden="true" />
             </Button>
             <Button disabled>{t('gallery.disabled')}</Button>
             <Button variant="outline" disabled>
