@@ -58,10 +58,10 @@ function Example({ onValid }: { onValid: (values: Values) => void }) {
   );
 }
 
-type Choice = { size: string; note: string };
+type Choice = { size: string; note: string; code: string };
 
 function RadioExample() {
-  const form = useForm<Choice>({ defaultValues: { size: '', note: '' } });
+  const form = useForm<Choice>({ defaultValues: { size: '', note: '', code: '' } });
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(() => {})}>
@@ -92,6 +92,20 @@ function RadioExample() {
               <FormControl>
                 <Input value={field.value} onChange={field.onChange} />
               </FormControl>
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="code"
+          rules={{ required: true }}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Wordless</FormLabel>
+              <FormControl>
+                <Input value={field.value} onChange={field.onChange} />
+              </FormControl>
+              <FormMessage />
             </FormItem>
           )}
         />
@@ -127,6 +141,15 @@ describe('Form', () => {
     const silent = screen.getByRole('textbox', { name: 'Silent' });
     expect(silent).toHaveAttribute('aria-invalid', 'true');
     expect(silent).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('renders no message, and points to none, for an error without text', async () => {
+    const user = userEvent.setup();
+    render(<RadioExample />);
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    const wordless = screen.getByRole('textbox', { name: 'Wordless' });
+    expect(wordless).toHaveAttribute('aria-invalid', 'true');
+    expect(wordless).not.toHaveAttribute('aria-describedby');
   });
 
   it('points only to the descriptions and messages that exist', () => {
