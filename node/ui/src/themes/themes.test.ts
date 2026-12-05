@@ -24,7 +24,12 @@ const sources: Record<string, string[]> = {
 
 /** Text pairs drawn by one theme's own design only. */
 const themeTextPairs: Record<string, [string, string][]> = {
-  tech: [['destructive', 'tech-alert-soft']],
+  // An invalid field with focus takes the alert fill: its value and placeholder sit on it.
+  tech: [
+    ['destructive', 'tech-alert-soft'],
+    ['foreground', 'tech-alert-soft'],
+    ['muted-foreground', 'tech-alert-soft'],
+  ],
   app: [['destructive', 'app-danger-soft']],
 };
 

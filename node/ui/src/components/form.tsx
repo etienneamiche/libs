@@ -31,11 +31,13 @@ export function FormField<
   );
 }
 
+/** The parts an item renders, so that the control only points to those that exist. */
+type FormParts = { label: boolean; description: boolean; message: boolean };
+
 type FormItemContextValue = {
   id: string;
-  /** Whether the item renders a FormDescription, so that the control only points to it then. */
-  hasDescription: boolean;
-  setHasDescription: (value: boolean) => void;
+  parts: FormParts;
+  setPart: (part: keyof FormParts, present: boolean) => void;
 };
 
 const FormItemContext = React.createContext<FormItemContextValue | null>(null);
@@ -50,13 +52,14 @@ export function useFormField() {
   }
   const formState = useFormState({ name: fieldContext.name });
   const fieldState = getFieldState(fieldContext.name, formState);
-  const { id, hasDescription, setHasDescription } = itemContext;
+  const { id, parts, setPart } = itemContext;
   return {
     id,
-    hasDescription,
-    setHasDescription,
+    parts,
+    setPart,
     name: fieldContext.name,
     formItemId: `${id}-form-item`,
+    formLabelId: `${id}-form-item-label`,
     formDescriptionId: `${id}-form-item-description`,
     formMessageId: `${id}-form-item-message`,
     ...fieldState,
@@ -65,18 +68,38 @@ export function useFormField() {
 
 export function FormItem({ className, ...props }: React.ComponentProps<'div'>) {
   const id = React.useId();
-  const [hasDescription, setHasDescription] = React.useState(false);
+  const [parts, setParts] = React.useState<FormParts>({
+    label: false,
+    description: false,
+    message: false,
+  });
+  const setPart = React.useCallback((part: keyof FormParts, present: boolean) => {
+    setParts((current) => (current[part] === present ? current : { ...current, [part]: present }));
+  }, []);
   return (
-    <FormItemContext.Provider value={{ id, hasDescription, setHasDescription }}>
+    <FormItemContext.Provider value={{ id, parts, setPart }}>
       <div data-slot="form-item" className={cn('grid gap-2', className)} {...props} />
     </FormItemContext.Provider>
   );
 }
 
+/** Registers a part of the item while it is rendered. */
+function usePart(part: keyof FormParts, present = true) {
+  const { setPart } = useFormField();
+  React.useEffect(() => {
+    setPart(part, present);
+    return () => setPart(part, false);
+  }, [setPart, part, present]);
+}
+
+/** The field's label. It also names the control by `aria-labelledby`, for the controls that a
+    `<label for>` cannot name, such as a RadioGroup. */
 export function FormLabel({ className, ...props }: React.ComponentProps<typeof Label>) {
-  const { error, formItemId } = useFormField();
+  const { error, formItemId, formLabelId } = useFormField();
+  usePart('label');
   return (
     <Label
+      id={formLabelId}
       data-slot="form-label"
       data-error={!!error}
       className={cn('data-[error=true]:text-destructive', className)}
@@ -89,13 +112,18 @@ export function FormLabel({ className, ...props }: React.ComponentProps<typeof L
 /** Wraps the control: gives it the field's id, and ties it to its description and message. It
     sets no `data-slot`, which would replace the control's own and lose the theme's rules. */
 export function FormControl(props: React.ComponentProps<typeof Slot.Root>) {
-  const { error, formItemId, formDescriptionId, formMessageId, hasDescription } = useFormField();
-  const describedBy = [hasDescription && formDescriptionId, error && formMessageId]
+  const { error, formItemId, formLabelId, formDescriptionId, formMessageId, parts } =
+    useFormField();
+  const describedBy = [
+    parts.description && formDescriptionId,
+    error && parts.message && formMessageId,
+  ]
     .filter(Boolean)
     .join(' ');
   return (
     <Slot.Root
       id={formItemId}
+      aria-labelledby={parts.label ? formLabelId : undefined}
       aria-describedby={describedBy || undefined}
       aria-invalid={!!error}
       {...props}
@@ -104,11 +132,8 @@ export function FormControl(props: React.ComponentProps<typeof Slot.Root>) {
 }
 
 export function FormDescription({ className, ...props }: React.ComponentProps<'p'>) {
-  const { formDescriptionId, setHasDescription } = useFormField();
-  React.useEffect(() => {
-    setHasDescription(true);
-    return () => setHasDescription(false);
-  }, [setHasDescription]);
+  const { formDescriptionId } = useFormField();
+  usePart('description');
   return (
     <p
       data-slot="form-description"
@@ -124,6 +149,7 @@ export function FormDescription({ className, ...props }: React.ComponentProps<'p
 export function FormMessage({ className, children, ...props }: React.ComponentProps<'p'>) {
   const { error, formMessageId } = useFormField();
   const body = error ? String(error.message ?? '') : children;
+  usePart('message', Boolean(body));
   if (!body) return null;
   return (
     <p

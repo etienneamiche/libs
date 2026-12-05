@@ -29,7 +29,7 @@ import { contacts, type ExampleFormValues, exampleFormSchema, plans } from './ex
 /** A form with every kind of field, validated by zod: errors show on submit. */
 export function ExampleForm() {
   const { t } = useTranslation();
-  const contactLabel = useId();
+  const contactId = useId();
   const form = useForm<ExampleFormValues>({
     resolver: zodResolver(exampleFormSchema(t)),
     defaultValues: { name: '', contact: 'email', newsletter: false },
@@ -85,20 +85,17 @@ export function ExampleForm() {
           name="contact"
           render={({ field }) => (
             <FormItem>
-              <FormLabel asChild>
-                <span id={contactLabel}>{t('form.contact')}</span>
-              </FormLabel>
+              <FormLabel>{t('form.contact')}</FormLabel>
               <FormControl>
                 <RadioGroup
-                  aria-labelledby={contactLabel}
                   onValueChange={field.onChange}
                   value={field.value}
                   className="flex gap-5"
                 >
                   {contacts.map((contact) => (
                     <div key={contact} className="flex items-center gap-2">
-                      <RadioGroupItem id={`${contactLabel}-${contact}`} value={contact} />
-                      <Label htmlFor={`${contactLabel}-${contact}`} className="font-normal">
+                      <RadioGroupItem id={`${contactId}-${contact}`} value={contact} />
+                      <Label htmlFor={`${contactId}-${contact}`} className="font-normal">
                         {t(`form.contacts.${contact}`)}
                       </Label>
                     </div>

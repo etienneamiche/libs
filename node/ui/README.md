@@ -53,7 +53,9 @@ Aucun texte n'est écrit en dur : un libellé ou un texte lu par un lecteur d'é
 
 **`FeedbackButton`**, le bouton de signalement (cadrage §10) : sans `onReport`, il reste indisponible, et `unavailableReason` explique pourquoi, au survol, au focus, au clic ou au toucher, et aux lecteurs d'écran. Il ne soumet jamais un formulaire. Le service `feedback` lui donnera son `onReport`.
 
-**`Form`**, les formulaires sur react-hook-form (dépendance à installer par l'app, comme zod) : `Form` reçoit le résultat de `useForm`, puis chaque champ est un `FormField` qui contient `FormItem`, `FormLabel`, `FormControl` (autour du champ), `FormDescription` et `FormMessage`. Le libellé, l'aide et l'erreur sont reliés au champ (`aria-describedby`, `aria-invalid`), et le message d'erreur est celui du schéma, traduit par l'app :
+**`Form`**, les formulaires sur react-hook-form. C'est une dépendance pair du paquet, comme React : toute app qui importe `@marblestudio/ui` l'installe, et ajoute zod et `@hookform/resolvers` pour valider par un schéma.
+
+`Form` reçoit le résultat de `useForm`, puis chaque champ est un `FormField` qui contient `FormItem`, `FormLabel`, `FormControl` (autour du champ), `FormDescription` et `FormMessage`. Le libellé, l'aide et l'erreur sont reliés au champ (`aria-describedby`, `aria-invalid`), et le message d'erreur est celui du schéma, traduit par l'app. `FormLabel` nomme aussi le champ par `aria-labelledby`, ce qui nomme un `RadioGroup`, qu'un `<label>` ne peut pas nommer :
 
 ```tsx
 const form = useForm({ resolver: zodResolver(schema), defaultValues: { name: '' } });
@@ -74,7 +76,7 @@ const form = useForm({ resolver: zodResolver(schema), defaultValues: { name: '' 
       )}
     />
   </form>
-</Form>
+</Form>;
 ```
 
 ## Utilitaire

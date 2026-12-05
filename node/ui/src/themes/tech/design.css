@@ -314,6 +314,9 @@
   display: none;
 }
 :root[data-theme="tech"] [data-slot="radio-group-indicator"] {
+  position: absolute;
+  inset: 0;
+  margin: auto;
   box-sizing: border-box;
   width: 8px;
   height: 8px;
