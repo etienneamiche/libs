@@ -36,7 +36,8 @@ describe('App', () => {
     render(<App />);
     await user.click(screen.getByRole('button', { name: 'App' }));
     expect(root.dataset.theme).toBe('app');
-    expect(pressed('Défaut')).toBeVisible();
+    expect(pressed('Encre')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Émeraude' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Rally' })).not.toBeInTheDocument();
   });
 

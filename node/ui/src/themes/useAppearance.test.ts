@@ -79,7 +79,7 @@ describe('useAppearance', () => {
     });
     act(() => result.current.setPalette('acid'));
     rerender({ theme: 'app' });
-    expect(result.current.palette).toBe('default');
+    expect(result.current.palette).toBe('ink');
     expect(root.dataset.theme).toBe('app');
     rerender({ theme: 'tech' });
     expect(result.current.palette).toBe('acid');

@@ -18,13 +18,14 @@ const read = (path: string): string => readFileSync(new URL(path, src), 'utf8');
 /** The stylesheets of each theme, in the order its entry file imports them. */
 const sources: Record<string, string[]> = {
   tech: ['themes/tech/design.css', 'themes/tech/palettes.css'],
-  app: ['themes/app.css'],
+  app: ['themes/app/design.css', 'themes/app/palettes.css'],
   spare: ['themes/spare.css'],
 };
 
 /** Text pairs drawn by one theme's own design only. */
 const themeTextPairs: Record<string, [string, string][]> = {
   tech: [['destructive', 'tech-alert-soft']],
+  app: [['destructive', 'app-danger-soft']],
 };
 
 /** Variables the base stylesheet maps to Tailwind colors: every theme must define them. */
