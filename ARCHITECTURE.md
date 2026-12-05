@@ -8,9 +8,24 @@ Les bibliothèques communes de l'écosystème `services`, en un seul dépôt pub
 
 | Paquet | Dossier | Rôle |
 |---|---|---|
-| `@marblestudio/ui` | `node/ui` | Feuille de base Tailwind v4, thèmes `tech`, `app` et `spare` (variables shadcn en oklch), utilitaire `cn` ; les composants communs arrivent ensuite |
+| `@marblestudio/ui` | `node/ui` | Feuille de base Tailwind v4, thèmes `tech`, `app` et `spare` (variables shadcn en oklch), composants shadcn/ui communs, bouton de signalement, utilitaire `cn` |
 
 Une app importe `@marblestudio/ui/styles.css`, puis **un seul** thème. Les composants du paquet sont compilés dans `dist/`, et `styles.css` déclare ce dossier comme source de classes pour que Tailwind les génère dans l'app.
+
+## Choix techniques
+
+| Choix | Pourquoi | Écarté |
+|---|---|---|
+| **Un monorepo par écosystème** (`node/`, puis `dotnet/` et `python/`), un tag par paquet | Chaque outillage reste natif (pnpm, dotnet, uv), et un paquet se publie sans attendre les autres | Un dépôt par paquet : trop de dépôts à tenir pour un seul mainteneur |
+| **Espace de travail pnpm**, version figée par `packageManager` | pnpm installe vite et sans doublons, et respecte lui-même la version du projet | npm (lent, liens fantômes) ; corepack, que Node 25+ ne livre plus |
+| **Compilation `tsc` en `NodeNext`**, imports relatifs en `.js` | Le paquet publié se charge sous Node sans bundler, y compris dans les tests des apps ; `pnpm build` le vérifie | Vite en mode bibliothèque : un outil de plus, pour un paquet sans assets |
+| **CSS livré en source** (`styles.css`, `themes/*.css`) | Tailwind v4 compile dans l'app ; `@source "../dist"` lui fait générer les classes des composants | Un CSS précompilé : il figerait les classes et doublerait celles de l'app |
+| **Variables shadcn en oklch**, un thème = un fichier | Les couleurs se règlent par luminance, chroma et teinte, ce que le *playground* exploite ; un thème s'échange sans toucher aux composants | HSL, dont la luminance perçue varie d'une teinte à l'autre |
+| **Test des thèmes** : variables complètes, oklch, contraste de 4,5:1 sur la liste `textPairs` | Un thème modifié dans le *playground* ne peut pas casser une app ni l'accessibilité | Une relecture à l'œil |
+| **Composants shadcn/ui copiés dans le paquet**, sur `radix-ui` | Une seule copie pour toutes les apps : une correction se propage par une version | Le CLI shadcn dans chaque app : autant de copies divergentes |
+| **Aucun texte en dur** : libellés et textes lus par un lecteur d'écran passent par des props | Les apps traduisent avec react-i18next ; le paquet n'impose pas de langue | Des textes anglais par défaut, qui fuiraient dans une app française |
+| **`ReportButton` désactivé par `aria-disabled`** tant que `feedback` n'existe pas | Un bouton `disabled` ne reçoit ni survol ni focus : l'infobulle qui explique pourquoi serait invisible | Masquer le bouton, ce qui cacherait la fonction à venir |
+| **Tests** : Vitest, Testing Library et jsdom, sur le comportement (rôles, noms accessibles) | Conventions du module `react` du harness | Les instantanés (snapshots), qui figent la structure |
 
 ## Données
 

@@ -19,6 +19,18 @@ Dans la feuille principale de l'app, la base puis **un seul** thème :
 
 Chaque thème définit les variables de shadcn en oklch, en clair (`:root`) et en sombre (classe `dark` sur un ancêtre, en général `<html>`). Un test vérifie qu'aucun n'en oublie une, et que chaque paire texte/fond listée dans le test (`textPairs`) garde un contraste d'au moins 4,5:1. Une nouvelle combinaison utilisée par un composant s'ajoute à cette liste.
 
+## Composants
+
+Les composants de base de shadcn/ui, dans le thème importé : `Alert`, `Badge`, `Button`, `Card`, `Dialog`, `DropdownMenu`, `Input`, `Label`, `Separator`, `Skeleton`, `Textarea`, `Toaster` (et `toast`), `Tooltip`.
+
+```tsx
+import { Button, ReportButton } from '@marblestudio/ui';
+```
+
+Aucun texte n'est écrit en dur : un libellé ou un texte lu par un lecteur d'écran passe par une prop (`closeLabel` de `DialogContent`, par exemple), traduit par l'app.
+
+**`ReportButton`**, le bouton de signalement : sans `onReport`, il reste indisponible et `unavailableReason` explique pourquoi, au survol et aux lecteurs d'écran. Le service `feedback` lui donnera son `onReport`.
+
 ## Utilitaire
 
 `cn(...)` assemble des classes Tailwind, et la dernière l'emporte en cas de conflit.
