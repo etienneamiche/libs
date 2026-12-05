@@ -243,6 +243,17 @@ export function Gallery() {
           </DropdownMenuContent>
         </DropdownMenu>
 
+        {/* A trigger that is not our Button: the theme must leave its focus outline alone. */}
+        <DropdownMenu>
+          <DropdownMenuTrigger className="border border-input bg-background px-3 py-2 text-sm">
+            {t('gallery.menuNative')}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>{t('gallery.menuProfile')}</DropdownMenuItem>
+            <DropdownMenuItem>{t('gallery.menuSettings')}</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="outline">{t('gallery.tooltipOpen')}</Button>

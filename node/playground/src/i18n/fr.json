@@ -70,6 +70,7 @@
     "confirm": "Supprimer",
     "close": "Fermer",
     "menuOpen": "Ouvrir un menu",
+    "menuNative": "Menu sur un bouton natif",
     "menuLabel": "Mon compte",
     "menuProfile": "Profil",
     "menuSettings": "Paramètres",
