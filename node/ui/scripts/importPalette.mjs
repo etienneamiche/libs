@@ -10,6 +10,7 @@ import { parseArgs } from 'node:util';
 import { themeCatalog } from '../dist/themes/catalog.js';
 import {
   addToCatalog,
+  importableThemes,
   importShadcnTheme,
   paletteCss,
   upsertPalette,
@@ -32,8 +33,12 @@ const { theme, palette, from } = values;
 if (!theme || !palette || !from) {
   fail('Usage: pnpm import:palette --theme <theme> --palette <name> --from <theme.css>', 2);
 }
-if (!(theme in themeCatalog)) {
-  fail(`Unknown theme "${theme}": ${Object.keys(themeCatalog).join(', ')}.`, 2);
+if (!importableThemes.includes(theme)) {
+  fail(
+    `The ${theme} theme does not take imported palettes: only ${importableThemes.join(', ')}, ` +
+      'whose look comes from the shadcn variables alone.',
+    2,
+  );
 }
 if (!/^[a-z][a-z0-9-]*$/.test(palette)) {
   fail(`Palette names are lowercase words: "${palette}" is not one.`, 2);
@@ -56,17 +61,22 @@ try {
   fail(`Cannot import ${source}: ${error instanceof Error ? error.message : error}`, 1);
 }
 
-const palettes = themeCatalog[theme].palettes;
-const isDefault = palettes[0] === palette;
-writeFileSync(
-  palettesFile,
-  upsertPalette(
+const isDefault = themeCatalog[theme].palettes[0] === palette;
+// Both files are computed before either is written, so a failure leaves them as they were.
+let palettesCss;
+let catalog;
+try {
+  palettesCss = upsertPalette(
     readFileSync(palettesFile, 'utf8'),
     palette,
     paletteCss(theme, palette, imported, isDefault),
-  ),
-);
-writeFileSync(catalogFile, addToCatalog(readFileSync(catalogFile, 'utf8'), theme, palette));
+  );
+  catalog = addToCatalog(readFileSync(catalogFile, 'utf8'), theme, palette);
+} catch (error) {
+  fail(`Nothing written: ${error instanceof Error ? error.message : error}`, 1);
+}
+writeFileSync(palettesFile, palettesCss);
+writeFileSync(catalogFile, catalog);
 
 say(`Palette "${palette}" of the ${theme} theme written to ${palettesFile}.`);
 for (const note of imported.notes) say(`- ${note}`);

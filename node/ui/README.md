@@ -39,7 +39,7 @@ Un thème shadcn standard (la page des thèmes de shadcn, tweakcn, ou les couleu
 pnpm import:palette --theme spare --palette ocean --from ./ocean.css
 ```
 
-La commande l'ajoute comme palette `ocean` du thème `spare` (ou de `tech`), dans `src/themes/<thème>/palettes.css`, et inscrit son nom dans `catalog.ts`. Relancée, elle remplace la palette. Elle lit l'oklch, l'hexadécimal, `rgb()`, `hsl()` et le triplet HSL nu de shadcn v3, et écrit tout en oklch. Elle déduit ce qui manque (texte sur destructif, barre latérale, graphiques), reprend `--radius` et les polices, et ajuste au plus près les couleurs dont le contraste est insuffisant : elle liste chaque ajustement. Une police nommée par le thème reste à charger dans son `index.css`. Ensuite : `pnpm lint:fix`, `pnpm test`, et un coup d'œil dans le _playground_.
+La commande l'ajoute comme palette `ocean` du thème `spare`, dans `src/themes/spare/palettes.css`, et inscrit son nom dans `catalog.ts`. Relancée, elle remplace la palette. Seul `spare` en accepte : `tech` et `app` lisent aussi leurs propres couleurs, qu'un thème shadcn ne définit pas. Elle lit l'oklch, l'hexadécimal, `rgb()`, `hsl()` et le triplet HSL nu de shadcn v3, et écrit tout en oklch. Elle déduit ce qui manque (texte sur destructif, barre latérale, graphiques), reprend `--radius` et les polices, et ajuste au plus près les couleurs dont le contraste est insuffisant : elle liste chaque ajustement. Une police nommée par le thème reste à charger dans son `index.css`. Ensuite : `pnpm lint:fix`, `pnpm test`, et un coup d'œil dans le _playground_.
 
 ## Composants
 

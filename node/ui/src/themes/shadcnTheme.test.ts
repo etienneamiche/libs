@@ -5,6 +5,7 @@ import {
   importShadcnTheme,
   paletteCss,
   paletteVariables,
+  parseColor,
   toOklch,
   upsertPalette,
 } from './shadcnTheme.js';
@@ -118,6 +119,12 @@ describe('toOklch', () => {
     ['#ff000080', 'oklch(0.628 0.258 29.2 / 0.502)'],
     ['oklch(62.8% 0.258 29.2)', 'oklch(0.628 0.258 29.2)'],
     ['oklch(1 0 0 / 15%)', 'oklch(1 0 0 / 0.15)'],
+    ['oklch(0.628 64.5% 29.2)', 'oklch(0.628 0.258 29.2)'],
+    ['oklch(0.628 0.258 -330.8)', 'oklch(0.628 0.258 29.2)'],
+    ['oklch(0.628 0.258 0.0811turn)', 'oklch(0.628 0.258 29.2)'],
+    ['oklch(0.7 none none)', 'oklch(0.7 0 0)'],
+    ['hsl(-360deg 100% 50%)', 'oklch(0.628 0.258 29.2)'],
+    ['hsl(0 100 50)', 'oklch(0.628 0.258 29.2)'],
   ])('reads %s as %s', (input, expected) => {
     expect(toOklch(input)).toBe(expected);
   });
@@ -125,6 +132,9 @@ describe('toOklch', () => {
   it('refuses what is not a color', () => {
     expect(toOklch('var(--primary)')).toBeUndefined();
     expect(toOklch('0.625rem')).toBeUndefined();
+    expect(toOklch('oklch(0.5 abc 20)')).toBeUndefined();
+    expect(toOklch('hsl(red 100% 50%)')).toBeUndefined();
+    expect(toOklch('oklch(0.5 0.1 20px)')).toBeUndefined();
   });
 });
 
@@ -175,6 +185,40 @@ describe('importShadcnTheme', () => {
     expect(notes).toContain('Ignored: --shadow-sm.');
   });
 
+  it('keeps white text on a saturated primary when white is enough', () => {
+    // A red primary of shadcn v4: its pale pink text is under 4.5:1, white is above.
+    const red = shadcnNeutral
+      .replace('--primary: oklch(0.205 0 0);', '--primary: oklch(0.577 0.245 27.325);')
+      .replace(
+        '--primary-foreground: oklch(0.985 0 0);',
+        '--primary-foreground: oklch(0.971 0.013 17.38);',
+      );
+    const { light } = importShadcnTheme(red);
+    const ink = parseColor(light.get('primary-foreground') ?? '');
+    expect(ink?.lch[0]).toBeGreaterThan(0.9);
+  });
+
+  it('lays translucent text over the page, and says so', () => {
+    const faint = shadcnNeutral.replace(
+      '--muted-foreground: oklch(0.556 0 0);',
+      '--muted-foreground: oklch(0 0 0 / 40%);',
+    );
+    const { light, notes } = importShadcnTheme(faint);
+    expect(light.get('muted-foreground')).toMatch(/^oklch\([\d.]+ [\d.]+ [\d.]+\)$/);
+    expect(
+      contrastRatio(light.get('muted-foreground') ?? '', light.get('muted') ?? ''),
+    ).toBeGreaterThanOrEqual(minTextContrast);
+    expect(notes.some((note) => note.startsWith('light: --muted-foreground set to'))).toBe(true);
+  });
+
+  it('reads a last declaration without its semicolon', () => {
+    const css = shadcnNeutral.replace(
+      '--ring: oklch(0.708 0 0);\n}',
+      '--ring: oklch(0.708 0 0)\n}',
+    );
+    expect(importShadcnTheme(css).light.get('ring')).toBe('oklch(0.708 0 0)');
+  });
+
   it('refuses a theme without a dark block or a required variable', () => {
     expect(() => importShadcnTheme(':root { --background: #fff; }')).toThrow('No .dark block');
     expect(() => importShadcnTheme(shadcnNeutral.replace('--muted: oklch(0.97 0 0);', ''))).toThrow(
@@ -215,5 +259,12 @@ describe('writing a palette', () => {
     expect(added).toBe("  spare: { palettes: ['default', 'neutral'] },\n");
     expect(addToCatalog(added, 'spare', 'neutral')).toBe(added);
     expect(() => addToCatalog(catalog, 'tech', 'neutral')).toThrow('No tech entry');
+  });
+
+  it('adds the palette to a list the formatter folded', () => {
+    const folded = "  spare: {\n    palettes: [\n      'default',\n      'ocean',\n    ],\n  },\n";
+    expect(addToCatalog(folded, 'spare', 'neutral')).toContain(
+      "palettes: ['default', 'ocean', 'neutral']",
+    );
   });
 });

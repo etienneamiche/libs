@@ -63,6 +63,10 @@ const requiredVariables = [
   'input',
 ] as const;
 
+/** Themes that take imported palettes: those without a design layer of their own, whose look
+    comes from the shadcn variables alone (a design theme also reads its own tokens). */
+export const importableThemes = ['spare'] as const;
+
 /** Variables kept as they are: shape and fonts. */
 const keptVariables = ['radius', 'font-sans', 'font-serif', 'font-mono'] as const;
 
@@ -120,8 +124,32 @@ function formatOklch([L, C, H]: [number, number, number], alpha = 1): string {
 /** A parsed color: oklch components and alpha. */
 type Color = { lch: [number, number, number]; alpha: number };
 
-const number = (text: string): number => Number.parseFloat(text);
-const fraction = (text: string): number => (text.endsWith('%') ? number(text) / 100 : number(text));
+/** A CSS number, with an optional unit; `none` (a missing component) reads as 0. */
+function number(text: string, unit = ''): number {
+  if (text === 'none') return 0;
+  const match = /^(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)([a-z%]*)$/.exec(text);
+  if (!match || match[2] !== unit) return Number.NaN;
+  return Number(match[1]);
+}
+/** A number or a percentage, where 100% is `whole`. */
+const scaled = (text: string, whole: number): number =>
+  text.endsWith('%') ? (number(text.slice(0, -1)) / 100) * whole : number(text);
+const fraction = (text: string): number => scaled(text, 1);
+const degreesPer: Record<string, number> = {
+  '': 1,
+  deg: 1,
+  turn: 360,
+  rad: 180 / Math.PI,
+  grad: 0.9,
+};
+/** An angle in degrees, from 0 to 360. */
+function hue(text: string): number {
+  if (text === 'none') return 0;
+  const unit = /[a-z]*$/.exec(text)?.[0] ?? '';
+  const factor = degreesPer[unit];
+  if (factor === undefined) return Number.NaN;
+  return (((number(text, unit) * factor) % 360) + 360) % 360;
+}
 
 function hslToRgb(h: number, s: number, l: number): Rgb {
   const k = (n: number): number => (n + h / 30) % 12;
@@ -149,18 +177,26 @@ function components(inside: string): { parts: string[]; alpha: number } {
 
 /** A CSS color in any format a shadcn theme uses, or undefined if it is not one. */
 export function parseColor(value: string): Color | undefined {
-  const text = value.trim().toLowerCase();
+  const color = readColor(value.trim().toLowerCase());
+  if (!color || ![...color.lch, color.alpha].every(Number.isFinite)) return undefined;
+  return { lch: color.lch, alpha: Math.min(1, Math.max(0, color.alpha)) };
+}
+
+function readColor(text: string): Color | undefined {
   const fn = /^(oklch|rgba?|hsla?)\((.*)\)$/.exec(text);
   if (fn) {
     const { parts, alpha } = components(fn[2] ?? '');
     if (parts.length !== 3) return undefined;
     const [x = '', y = '', z = ''] = parts;
-    if (fn[1] === 'oklch') return { lch: [fraction(x), number(y), number(z) || 0], alpha };
+    // In oklch, a chroma of 100% is 0.4.
+    if (fn[1] === 'oklch') return { lch: [fraction(x), scaled(y, 0.4), hue(z)], alpha };
     if (fn[1]?.startsWith('rgb')) {
-      const channel = (c: string): number => (c.endsWith('%') ? number(c) / 100 : number(c) / 255);
+      const channel = (c: string): number => scaled(c, 255) / 255;
       return fromSrgb([channel(x), channel(y), channel(z)], alpha);
     }
-    return fromSrgb(hslToRgb(number(x), fraction(y), fraction(z)), alpha);
+    // Saturation and lightness are percentages, written with or without the sign.
+    const percent = (c: string): number => (c.endsWith('%') ? fraction(c) : number(c) / 100);
+    return fromSrgb(hslToRgb(hue(x), percent(y), percent(z)), alpha);
   }
   const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(text)?.[1];
   if (hex) {
@@ -169,10 +205,10 @@ export function parseColor(value: string): Color | undefined {
     return fromSrgb([byte(0), byte(2), byte(4)], full.length === 8 ? byte(6) : 1);
   }
   // shadcn v3: a bare HSL triple, `222.2 84% 4.9%`.
-  const bare = /^([\d.]+)\s+([\d.]+)%\s+([\d.]+)%$/.exec(text);
+  const bare = /^(\S+)\s+(\S+%)\s+(\S+%)$/.exec(text);
   if (bare) {
     return fromSrgb(
-      hslToRgb(number(bare[1] ?? ''), number(bare[2] ?? '') / 100, number(bare[3] ?? '') / 100),
+      hslToRgb(hue(bare[1] ?? ''), fraction(bare[2] ?? ''), fraction(bare[3] ?? '')),
       1,
     );
   }
@@ -205,7 +241,7 @@ function blockVariables(css: string, matches: (selector: string) => boolean): Ma
   for (const rule of withoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const selectors = (rule[1] ?? '').split(',').map((part) => part.trim());
     if (!selectors.some(matches)) continue;
-    for (const declaration of (rule[2] ?? '').matchAll(/--([a-z0-9-]+)\s*:\s*([^;]+);/g)) {
+    for (const declaration of (rule[2] ?? '').matchAll(/--([a-z0-9-]+)\s*:\s*([^;]+)(?:;|$)/g)) {
       variables.set(declaration[1] ?? '', (declaration[2] ?? '').trim());
     }
     return variables;
@@ -260,16 +296,26 @@ function convertMode(
   const before = new Map(out);
   const background = parseColor(get('background'));
   const darkPage = (background?.lch[0] ?? 1) < 0.5;
-  /** Moves a color's lightness away from the page until `ok`, at most 200 small steps. */
+  // Contrast is measured on opaque colors: a translucent text or field edge is laid over the page.
+  const measured = new Set([...textPairs.flat(), ...edgePairs.map(([edge]) => edge)]);
+  for (const name of measured) {
+    const color = parseColor(get(name));
+    if (color && background && color.alpha < 1) {
+      out.set(name, formatOklch(flatten(color, background)));
+    }
+  }
+
+  /** Moves a color toward black or white, away from `awayFrom`, until `ok`: lightness and
+      chroma together, by small steps, so that the last step is plain black or white. */
   const nudge = (name: string, ok: (value: string) => boolean, awayFrom: number): void => {
     const color = parseColor(get(name));
-    if (!color || !background) return;
-    let lch = flatten(color, background);
-    let value = formatOklch(lch);
-    const step = lch[0] < awayFrom ? -0.005 : 0.005;
-    for (let i = 0; !ok(value) && i < 200; i++) {
-      lch = [Math.min(1, Math.max(0, lch[0] + step)), lch[1], lch[2]];
-      value = formatOklch(lch);
+    if (!color) return;
+    const [L, C, H] = color.lch;
+    const end = L < awayFrom ? 0 : 1;
+    let value = formatOklch(color.lch);
+    for (let step = 1; !ok(value) && step <= 200; step++) {
+      const t = step / 200;
+      value = formatOklch([L + (end - L) * t, C * (1 - t), H]);
     }
     out.set(name, value);
   };
@@ -285,7 +331,7 @@ function convertMode(
     for (const [fg, bg] of textPairs) {
       if (!out.has(fg) || !out.has(bg)) continue;
       const ratio = contrastRatio(get(fg), get(bg));
-      if (ratio === undefined || ratio >= minTextContrast) continue;
+      if (ratio !== undefined && ratio >= minTextContrast) continue;
       const backgroundLightness = parseColor(get(bg))?.lch[0] ?? 0.5;
       nudge(
         fg,
@@ -323,8 +369,11 @@ function convertMode(
   derive('sidebar-ring', 'ring');
 
   for (const [fg, bg] of textPairs) {
+    if (!out.has(fg) || !out.has(bg)) continue;
     const ratio = contrastRatio(get(fg), get(bg));
-    if (ratio !== undefined && ratio < minTextContrast) {
+    if (ratio === undefined) {
+      notes.push(`${mode}: --${fg} on --${bg} cannot be measured: check it by eye.`);
+    } else if (ratio < minTextContrast) {
       notes.push(
         `${mode}: --${fg} on --${bg} stays at ${ratio.toFixed(2)}:1, under ${minTextContrast}:1.`,
       );
@@ -397,7 +446,8 @@ export function upsertPalette(file: string, palette: string, css: string): strin
 
 /** The catalog source with the palette added to the theme's list, if it is not there. */
 export function addToCatalog(catalog: string, theme: string, palette: string): string {
-  const pattern = new RegExp(`(\\b${theme}: \\{ palettes: \\[)([^\\]]*)(\\])`);
+  // The formatter may have folded the list over several lines.
+  const pattern = new RegExp(`(\\b${theme}:\\s*\\{\\s*palettes:\\s*\\[)([^\\]]*)(\\])`);
   const match = pattern.exec(catalog);
   if (!match) throw new Error(`No ${theme} entry in the catalog.`);
   const names = (match[2] ?? '')
