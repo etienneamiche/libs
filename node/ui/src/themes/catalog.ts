@@ -1,7 +1,7 @@
 /** The themes of @marblestudio/ui and their palettes; the first palette is the default one. */
 export const themeCatalog = {
   tech: { palettes: ['aero', 'rally', 'acid', 'amber', 'braun', 'mono'] },
-  app: { palettes: ['default'] },
+  app: { palettes: ['ink', 'indigo', 'emerald', 'amber'] },
   spare: { palettes: ['default'] },
 } as const satisfies Record<string, { palettes: readonly [string, ...string[]] }>;
 

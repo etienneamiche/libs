@@ -245,7 +245,7 @@ export function Gallery() {
 
         {/* A trigger that is not our Button: the theme must leave its focus outline alone. */}
         <DropdownMenu>
-          <DropdownMenuTrigger className="border border-input bg-background px-3 py-2 text-sm">
+          <DropdownMenuTrigger className="rounded-md border border-input bg-background px-3 py-2 text-sm">
             {t('gallery.menuNative')}
           </DropdownMenuTrigger>
           <DropdownMenuContent>
