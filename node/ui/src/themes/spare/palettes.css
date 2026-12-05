@@ -1,16 +1,15 @@
-/* `spare` theme of @marblestudio/ui: reserved for a third use: sea green.
-   shadcn variables in oklch, imported after `@marblestudio/ui/styles.css`.
-   The app sets `data-theme="spare"` on <html>, and the `dark` class for dark mode.
-   Provisional: a single palette, until this theme gets its own design. */
+/* Palettes of the `spare` theme: standard shadcn themes, each imported by `pnpm import:palette`.
+   This theme has no design layer: the components keep their shadcn look. */
 
+/* default, light (imported from a shadcn theme) */
 :root[data-theme="spare"],
 :root[data-theme="spare"][data-palette="default"] {
   --radius: 0.625rem;
   --background: oklch(0.985 0.006 165);
   --foreground: oklch(0.21 0.018 165);
-  --card: oklch(1 0 165);
+  --card: oklch(1 0 0);
   --card-foreground: oklch(0.21 0.018 165);
-  --popover: oklch(1 0 165);
+  --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0.018 165);
   --primary: oklch(0.5 0.12 165);
   --primary-foreground: oklch(0.985 0.006 165);
@@ -40,6 +39,7 @@
   --sidebar-ring: oklch(0.5 0.12 165);
 }
 
+/* default, dark (imported from a shadcn theme) */
 :root[data-theme="spare"].dark,
 :root[data-theme="spare"][data-palette="default"].dark {
   --background: oklch(0.17 0.018 165);
@@ -58,7 +58,7 @@
   --accent-foreground: oklch(0.92 0.024 165);
   --destructive: oklch(0.704 0.191 22);
   --destructive-foreground: oklch(0.17 0 0);
-  --border: oklch(1 0 0 / 10%);
+  --border: oklch(1 0 0 / 0.1);
   --input: oklch(0.52 0.012 165);
   --ring: oklch(0.68 0.102 165);
   --chart-1: oklch(0.68 0.102 165);
@@ -72,6 +72,6 @@
   --sidebar-primary-foreground: oklch(0.17 0.018 165);
   --sidebar-accent: oklch(0.3 0.042 165);
   --sidebar-accent-foreground: oklch(0.92 0.024 165);
-  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-border: oklch(1 0 0 / 0.1);
   --sidebar-ring: oklch(0.68 0.102 165);
 }

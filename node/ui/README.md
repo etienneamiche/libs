@@ -15,9 +15,9 @@ Dans la feuille principale de l'app, la base puis **un seul** thème, choisi à 
 | ------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | `tech`  | Chamfer UI : angles coupés à 45°, mono en majuscules, grille, sans ombre                  | `aero`, `rally`, `acid`, `amber`, `braun`, `mono` |
 | `app`   | Doux et éditorial : Geist, neutres zinc, pilules, grands arrondis, pied de carte encastré | `ink`, `indigo`, `emerald`, `amber`               |
-| `spare` | Provisoire, en attendant son design                                                       | `default`                                         |
+| `spare` | Le look shadcn standard, sans couche de design                                            | `default`, et les thèmes shadcn importés          |
 
-Un thème est un design complet : ses règles ciblent les `data-slot` et `data-variant` des composants, et il importe ses polices (Fontsource). Chaque palette existe en clair et en sombre. Un test vérifie, pour chacune, que les variables de shadcn sont toutes définies en oklch, que chaque paire texte/fond de `textPairs` garde un contraste d'au moins 4,5:1 et chaque bord de champ (`edgePairs`) 3:1.
+Un thème est un design complet (sauf `spare`, qui garde le look shadcn) : ses règles ciblent les `data-slot` et `data-variant` des composants, et il importe ses polices (Fontsource). Chaque palette existe en clair et en sombre. Un test vérifie, pour chacune, que les variables de shadcn sont toutes définies en oklch, que chaque paire texte/fond de `textPairs` garde un contraste d'au moins 4,5:1 et chaque bord de champ (`edgePairs`) 3:1.
 
 Le thème, la palette et le mode s'appliquent par `useAppearance`, qui pose `data-theme`, `data-palette` et la classe `dark` sur `<html>` et retient le choix de l'utilisateur dans le navigateur. Le mode `system` suit celui du système :
 
@@ -30,6 +30,16 @@ const { palette, setPalette, mode, setMode } = useAppearance('tech');
 Sans `data-theme` sur `<html>`, la feuille du thème n'agit pas, et `useAppearance` ne le pose qu'après le premier rendu : l'app l'écrit donc aussi dans son `index.html` (`<html lang="fr" data-theme="tech">`), pour que la première image soit déjà dans le thème.
 
 `themeCatalog` liste les thèmes et leurs palettes ; `themeNames`, `defaultPalette(theme)` et `isPalette(theme, value)` en dérivent, avec les types `ThemeName`, `PaletteName` et `AppearanceMode`.
+
+## Importer un thème shadcn
+
+Un thème shadcn standard (la page des thèmes de shadcn, tweakcn, ou les couleurs d'un template Tailwind) est un fichier CSS avec un bloc `:root` et un bloc `.dark`. Dans `node/` :
+
+```powershell
+pnpm import:palette --theme spare --palette ocean --from ./ocean.css
+```
+
+La commande l'ajoute comme palette `ocean` du thème `spare`, dans `src/themes/spare/palettes.css`, et inscrit son nom dans `catalog.ts`. Relancée, elle remplace la palette. Seul `spare` en accepte, parce qu'il n'a pas de couche de design : celles de `tech` et d'`app` lisent des couleurs qu'un thème shadcn ne définit pas. Elle lit l'oklch, l'hexadécimal, `rgb()`, `hsl()` et le triplet HSL nu de shadcn v3, et écrit tout en oklch. Elle déduit ce qui manque (texte sur destructif, barre latérale, graphiques), reprend `--radius` et les polices, et ajuste au plus près les couleurs dont le contraste est insuffisant : elle liste chaque ajustement. Une police nommée par le thème reste à charger dans son `index.css`. Ensuite : `pnpm lint:fix`, `pnpm test`, et un coup d'œil dans le _playground_.
 
 ## Composants
 
