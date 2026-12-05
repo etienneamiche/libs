@@ -191,6 +191,10 @@
     background-color 160ms var(--app-ease),
     border-color 160ms var(--app-ease);
 }
+/* A badge rendered as a link keeps the theme's ring only. */
+:root[data-theme="app"] [data-slot="badge"]:focus-visible {
+  box-shadow: none;
+}
 :root[data-theme="app"] [data-slot="badge"][data-variant="destructive"] {
   border-color: color-mix(in oklch, var(--destructive) 35%, transparent);
   background: var(--app-danger-soft);
@@ -310,7 +314,8 @@
   ) {
   border-radius: 10px;
 }
-/* Menu items show focus by their highlight (the accent tint), not by a ring. */
+/* Menu items show focus by their highlight: the accent tint, outlined inside by the accent, since
+   the tint alone is too faint on the menu. No outer ring, which the menu padding would crowd. */
 :root[data-theme="app"]
   :is(
     [data-slot="dropdown-menu-item"],
@@ -319,6 +324,15 @@
     [data-slot="dropdown-menu-sub-trigger"]
   ):focus-visible {
   outline: none;
+}
+:root[data-theme="app"]
+  :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"]
+  ):is([data-highlighted], [data-state="open"]) {
+  box-shadow: inset 0 0 0 2px var(--ring);
 }
 :root[data-theme="app"] [data-slot="tooltip-content"] {
   border-radius: 12px;
