@@ -172,7 +172,12 @@
 
 @media (pointer: coarse) {
   :root[data-theme="app"]
-    :is([data-slot="button"], [data-slot="dropdown-menu-trigger"], [data-slot="input"]) {
+    :is(
+      [data-slot="button"],
+      [data-slot="dropdown-menu-trigger"],
+      [data-slot="input"],
+      [data-slot="select-trigger"]
+    ) {
     min-height: 44px;
   }
   :root[data-theme="app"] :is([data-slot="button"][data-size="icon"], [data-slot="dialog-close"]) {
@@ -201,15 +206,51 @@
   color: var(--destructive);
 }
 
+/* Choices: a softly rounded box, a round radio and a pill switch. Focus: the ring set off from
+   the control, as on the fields; the alert color when invalid. */
+:root[data-theme="app"] [data-slot="checkbox"] {
+  border-radius: 6px;
+}
+:root[data-theme="app"] :is([data-slot="checkbox"], [data-slot="radio-group-item"]) {
+  background: var(--card);
+  box-shadow: none;
+}
+:root[data-theme="app"] [data-slot="checkbox"][data-state="checked"] {
+  background: var(--primary);
+}
+:root[data-theme="app"]
+  :is([data-slot="checkbox"], [data-slot="radio-group-item"], [data-slot="switch"]) {
+  transition:
+    background-color 160ms var(--app-ease),
+    border-color 160ms var(--app-ease);
+}
+:root[data-theme="app"]
+  :is([data-slot="checkbox"], [data-slot="radio-group-item"], [data-slot="switch"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+:root[data-theme="app"]
+  :is(
+    [data-slot="checkbox"][aria-invalid="true"],
+    [data-slot="radio-group"][aria-invalid="true"] [data-slot="radio-group-item"],
+    [data-slot="switch"][aria-invalid="true"]
+  ) {
+  border-color: var(--destructive);
+  outline-color: var(--destructive);
+}
+
 /* Fields: soft wells. Focus: the edge and a ring set off from it turn to the accent, or to the
    alert when the value is invalid, as on every other control. */
-:root[data-theme="app"] :is([data-slot="input"], [data-slot="textarea"]) {
+:root[data-theme="app"]
+  :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]) {
   border-radius: var(--app-radius-field);
   background: var(--card);
   box-shadow: none;
   transition: border-color 160ms var(--app-ease);
 }
-:root[data-theme="app"] [data-slot="input"] {
+:root[data-theme="app"]
+  :is([data-slot="input"], [data-slot="select-trigger"][data-size="default"]) {
   height: 2.5rem;
   padding-inline: 0.875rem;
 }
@@ -217,23 +258,39 @@
   border-radius: var(--app-radius-inset);
   padding: 0.75rem 0.875rem;
 }
-:root[data-theme="app"] :is([data-slot="input"], [data-slot="textarea"]):focus-visible {
+:root[data-theme="app"]
+  :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]):focus-visible {
   border-color: var(--ring);
   outline: 2px solid var(--ring);
   outline-offset: 2px;
   box-shadow: none;
 }
-:root[data-theme="app"] :is([data-slot="input"], [data-slot="textarea"])[aria-invalid="true"] {
+:root[data-theme="app"]
+  :is(
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="select-trigger"]
+  )[aria-invalid="true"] {
   border-color: var(--destructive);
 }
 :root[data-theme="app"]
-  :is([data-slot="input"], [data-slot="textarea"])[aria-invalid="true"]:focus-visible {
+  :is(
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="select-trigger"]
+  )[aria-invalid="true"]:focus-visible {
   border-color: var(--destructive);
   outline-color: var(--destructive);
 }
-:root[data-theme="app"] [data-slot="label"] {
+:root[data-theme="app"] :is([data-slot="label"], [data-slot="form-label"]) {
   font-size: 13px;
   font-weight: 500;
+}
+:root[data-theme="app"] [data-slot="form-label"][data-error="true"] {
+  color: var(--destructive);
+}
+:root[data-theme="app"] [data-slot="form-message"] {
+  font-size: 13px;
 }
 
 /* Panels: a large rounded card, its footer an inset panel nested inside it. */
@@ -300,7 +357,11 @@
   }
 }
 :root[data-theme="app"]
-  :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) {
+  :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="select-content"]
+  ) {
   border-radius: var(--app-radius-menu);
   padding: 0.375rem;
   box-shadow: 0 16px 40px -12px var(--app-shadow);
@@ -310,7 +371,8 @@
     [data-slot="dropdown-menu-item"],
     [data-slot="dropdown-menu-checkbox-item"],
     [data-slot="dropdown-menu-radio-item"],
-    [data-slot="dropdown-menu-sub-trigger"]
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="select-item"]
   ) {
   border-radius: 10px;
 }
@@ -321,7 +383,8 @@
     [data-slot="dropdown-menu-item"],
     [data-slot="dropdown-menu-checkbox-item"],
     [data-slot="dropdown-menu-radio-item"],
-    [data-slot="dropdown-menu-sub-trigger"]
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="select-item"]
   ):focus-visible {
   /* Transparent, so it only shows in forced colors, where backgrounds and shadows are dropped. */
   outline: 2px solid transparent;
@@ -337,7 +400,8 @@
     [data-slot="dropdown-menu-item"],
     [data-slot="dropdown-menu-checkbox-item"],
     [data-slot="dropdown-menu-radio-item"],
-    [data-slot="dropdown-menu-sub-trigger"]
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="select-item"]
   ):is([data-highlighted], [data-state="open"]) {
   box-shadow: inset 0 0 0 2px var(--ring);
 }
@@ -392,7 +456,17 @@
     animation: none;
   }
   :root[data-theme="app"]
-    :is([data-slot="button"], [data-slot="badge"], [data-slot="input"], [data-slot="textarea"]) {
+    :is(
+      [data-slot="button"],
+      [data-slot="badge"],
+      [data-slot="input"],
+      [data-slot="textarea"],
+      [data-slot="select-trigger"],
+      [data-slot="checkbox"],
+      [data-slot="radio-group-item"],
+      [data-slot="switch"],
+      [data-slot="switch-thumb"]
+    ) {
     transition: none;
   }
 }

@@ -103,6 +103,8 @@
     [data-slot="dialog-content"],
     [data-slot="dropdown-menu-content"],
     [data-slot="dropdown-menu-sub-content"],
+    [data-slot="select-trigger"],
+    [data-slot="select-content"],
     [data-slot="tooltip-content"]
   ) {
   --tech-cut: var(--tech-cut-sm);
@@ -233,6 +235,9 @@
   :root[data-theme="tech"] [data-slot="button"][data-size="icon"] {
     min-width: 44px;
   }
+  :root[data-theme="tech"] :is([data-slot="input"], [data-slot="select-trigger"]) {
+    min-height: 44px;
+  }
 }
 
 /* Badges: small mono plates. */
@@ -266,8 +271,58 @@
   color: var(--foreground);
 }
 
+/* Choices: square, like everything here, a well like the fields, filled with the accent when on.
+   They are not clipped, so focus is the outline of the ink. */
+:root[data-theme="tech"] :is([data-slot="checkbox"], [data-slot="radio-group-item"]) {
+  border-color: var(--input);
+  background: var(--background);
+  box-shadow: none;
+}
+:root[data-theme="tech"]
+  :is([data-slot="checkbox"], [data-slot="radio-group-item"])[data-state="checked"] {
+  border-color: var(--primary);
+}
+:root[data-theme="tech"] [data-slot="checkbox"][data-state="checked"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+:root[data-theme="tech"] [data-slot="switch"][data-state="unchecked"] {
+  border-color: var(--input);
+  background: var(--background);
+}
+:root[data-theme="tech"]
+  :is(
+    [data-slot="checkbox"][aria-invalid="true"],
+    [data-slot="radio-group"][aria-invalid="true"] [data-slot="radio-group-item"],
+    [data-slot="switch"][aria-invalid="true"]
+  ) {
+  border-color: var(--destructive);
+  border-width: 2px;
+}
+:root[data-theme="tech"]
+  :is([data-slot="checkbox"], [data-slot="radio-group-item"], [data-slot="switch"]):focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+:root[data-theme="tech"] [data-slot="switch"][data-state="unchecked"] [data-slot="switch-thumb"] {
+  background: var(--input);
+}
+
+/* The radio's mark is a square too, drawn by a border so that it shows in forced colors. */
+:root[data-theme="tech"] [data-slot="radio-group-indicator"] svg {
+  display: none;
+}
+:root[data-theme="tech"] [data-slot="radio-group-indicator"] {
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 4px solid var(--primary);
+}
+
 /* Fields: a recessed well, the edge turns to the accent on focus and to the alert when invalid. */
-:root[data-theme="tech"] :is([data-slot="input"], [data-slot="textarea"]) {
+:root[data-theme="tech"]
+  :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]) {
   --tech-edge: var(--input);
   --tech-fill: var(--background);
 }
@@ -275,25 +330,53 @@
 :root[data-theme="tech"] [data-slot="textarea"] {
   --tech-cut-end: 0px;
 }
-:root[data-theme="tech"] :is([data-slot="input"], [data-slot="textarea"]):focus-visible {
+:root[data-theme="tech"]
+  :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]):focus-visible {
   --tech-edge: var(--ring);
   --tech-edge-width: 2px;
 }
-:root[data-theme="tech"] :is([data-slot="input"], [data-slot="textarea"])[aria-invalid="true"] {
+:root[data-theme="tech"]
+  :is(
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="select-trigger"]
+  )[aria-invalid="true"] {
   --tech-edge: var(--destructive);
 }
 :root[data-theme="tech"]
-  :is([data-slot="input"], [data-slot="textarea"])[aria-invalid="true"]:focus-visible {
+  :is(
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="select-trigger"]
+  )[aria-invalid="true"]:focus-visible {
   --tech-edge: var(--destructive);
   --tech-edge-width: 2px;
+  --tech-fill: var(--tech-alert-soft);
 }
-:root[data-theme="tech"] [data-slot="label"] {
+:root[data-theme="tech"] :is([data-slot="label"], [data-slot="form-label"]) {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--muted-foreground);
+}
+
+/* Form messages: the alert color, in the mono of the labels, behind a warning sign, since the
+   accent of some palettes is close to the alert; an invalid field's label too. Help text stays
+   below the error, in size. */
+:root[data-theme="tech"] [data-slot="form-label"][data-error="true"] {
+  color: var(--destructive);
+}
+:root[data-theme="tech"] [data-slot="form-message"] {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+:root[data-theme="tech"] [data-slot="form-message"]::before {
+  content: "▲ " / "";
+}
+:root[data-theme="tech"] [data-slot="form-description"] {
+  font-size: 12px;
 }
 
 /* Panels. */
@@ -329,7 +412,11 @@
   --tech-fill: var(--popover);
 }
 :root[data-theme="tech"]
-  :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) {
+  :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="select-content"]
+  ) {
   --tech-fill: var(--popover);
 }
 /* Menu items, not the trigger, show focus by their highlight: a solid accent bar rather than a
@@ -339,7 +426,8 @@
     [data-slot="dropdown-menu-item"],
     [data-slot="dropdown-menu-checkbox-item"],
     [data-slot="dropdown-menu-radio-item"],
-    [data-slot="dropdown-menu-sub-trigger"]
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="select-item"]
   ):focus-visible {
   /* Transparent, so it only shows in forced colors, where backgrounds and shadows are dropped. */
   outline: 2px solid transparent;
@@ -355,7 +443,8 @@
     [data-slot="dropdown-menu-item"],
     [data-slot="dropdown-menu-checkbox-item"],
     [data-slot="dropdown-menu-radio-item"],
-    [data-slot="dropdown-menu-sub-trigger"]
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="select-item"]
   ):is([data-highlighted], [data-state="open"]) {
   background: var(--primary);
   color: var(--primary-foreground);
@@ -427,5 +516,8 @@
   :root[data-theme="tech"]
     :is([data-slot$="-content"], [data-slot="dialog-overlay"], [data-slot="skeleton"]) {
     animation: none;
+  }
+  :root[data-theme="tech"] :is([data-slot="switch"], [data-slot="switch-thumb"]) {
+    transition: none;
   }
 }

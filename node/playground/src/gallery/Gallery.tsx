@@ -11,6 +11,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Checkbox,
   Dialog,
   DialogClose,
   DialogContent,
@@ -35,8 +36,16 @@ import {
   FeedbackButton,
   Input,
   Label,
+  RadioGroup,
+  RadioGroupItem,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Separator,
   Skeleton,
+  Switch,
   Textarea,
   Tooltip,
   TooltipContent,
@@ -46,6 +55,7 @@ import {
 import { AlertCircleIcon, InfoIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ExampleForm } from './ExampleForm';
 
 const buttonVariants = ['default', 'secondary', 'destructive', 'outline', 'ghost', 'link'] as const;
 const badgeVariants = ['default', 'secondary', 'destructive', 'outline'] as const;
@@ -75,6 +85,10 @@ export function Gallery() {
     emailError: useId(),
     comment: useId(),
     off: useId(),
+    offSelect: useId(),
+    offCheckbox: useId(),
+    offRadio: useId(),
+    offSwitch: useId(),
   };
   const [grid, setGrid] = useState(true);
   const [density, setDensity] = useState('compact');
@@ -185,6 +199,37 @@ export function Gallery() {
             <Input id={ids.off} disabled defaultValue={t('gallery.namePlaceholder')} />
           </div>
         </div>
+        <div className="grid w-80 content-start gap-4">
+          <div className="grid gap-2">
+            <Label htmlFor={ids.offSelect}>{t('gallery.disabledSelect')}</Label>
+            <Select disabled>
+              <SelectTrigger id={ids.offSelect} className="w-full">
+                <SelectValue placeholder={t('form.planPlaceholder')} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="free">{t('form.plans.free')}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center gap-3">
+            <Checkbox id={ids.offCheckbox} disabled defaultChecked />
+            <Label htmlFor={ids.offCheckbox}>{t('gallery.disabledCheckbox')}</Label>
+          </div>
+          <RadioGroup disabled defaultValue="on" aria-label={t('gallery.disabledRadio')}>
+            <div className="flex items-center gap-3">
+              <RadioGroupItem id={ids.offRadio} value="on" />
+              <Label htmlFor={ids.offRadio}>{t('gallery.disabledRadio')}</Label>
+            </div>
+          </RadioGroup>
+          <div className="flex items-center gap-3">
+            <Switch id={ids.offSwitch} disabled defaultChecked />
+            <Label htmlFor={ids.offSwitch}>{t('gallery.disabledSwitch')}</Label>
+          </div>
+        </div>
+      </Section>
+
+      <Section title={t('gallery.form')}>
+        <ExampleForm />
       </Section>
 
       <Section title={t('gallery.overlays')}>
