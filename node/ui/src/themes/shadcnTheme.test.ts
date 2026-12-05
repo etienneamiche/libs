@@ -216,6 +216,15 @@ describe('importShadcnTheme', () => {
     expect(notes.some((note) => note.startsWith('light: --muted-foreground set to'))).toBe(true);
   });
 
+  it('reports a field edge it cannot bring to 3:1', () => {
+    // A dark grey card on a white page: no edge color is 3:1 on both.
+    const split = shadcnNeutral.replace('--card: oklch(1 0 0);', '--card: oklch(0.44 0 0);');
+    const { notes } = importShadcnTheme(split);
+    expect(notes.some((note) => /^light: --input on --\w+ stays under 3:1\.$/.test(note))).toBe(
+      true,
+    );
+  });
+
   it('reads a last declaration without its semicolon', () => {
     const css = shadcnNeutral.replace(
       '--ring: oklch(0.708 0 0);\n}',
