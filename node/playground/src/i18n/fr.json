@@ -66,6 +66,10 @@
     "emailError": "Adresse e-mail invalide",
     "comment": "Commentaire",
     "disabledField": "Champ désactivé",
+    "disabledSelect": "Liste désactivée",
+    "disabledCheckbox": "Case cochée, désactivée",
+    "disabledRadio": "Choix désactivé",
+    "disabledSwitch": "Interrupteur activé, désactivé",
     "dialogOpen": "Ouvrir un dialogue",
     "dialogTitle": "Supprimer la facture ?",
     "dialogText": "Cette action est définitive.",
@@ -91,7 +95,32 @@
     "toastText": "Modifications enregistrées",
     "feedbackLabel": "Signaler un problème",
     "feedbackUnavailable": "Le signalement arrivera avec le service feedback",
-    "feedbackOpened": "Formulaire de signalement ouvert"
+    "feedbackOpened": "Formulaire de signalement ouvert",
+    "form": "Formulaire"
+  },
+  "form": {
+    "name": "Nom",
+    "nameError": "Saisissez au moins 2 caractères.",
+    "plan": "Offre",
+    "planPlaceholder": "Choisir une offre",
+    "planHelp": "Modifiable à tout moment.",
+    "planError": "Choisissez une offre.",
+    "plans": {
+      "free": "Gratuite",
+      "team": "Équipe",
+      "business": "Entreprise"
+    },
+    "contact": "Être contacté par",
+    "contacts": {
+      "email": "E-mail",
+      "phone": "Téléphone"
+    },
+    "newsletter": "Recevoir la lettre d'information",
+    "terms": "J'accepte les conditions d'utilisation",
+    "termsError": "Acceptez les conditions pour continuer.",
+    "submit": "Envoyer",
+    "reset": "Réinitialiser",
+    "sent": "Formulaire envoyé"
   },
   "toaster": {
     "label": "Notifications",

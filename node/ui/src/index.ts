@@ -10,6 +10,7 @@ export {
   CardHeader,
   CardTitle,
 } from './components/card.js';
+export { Checkbox } from './components/checkbox.js';
 export {
   Dialog,
   DialogClose,
@@ -39,11 +40,35 @@ export {
   DropdownMenuTrigger,
 } from './components/dropdown-menu.js';
 export { FeedbackButton, type FeedbackButtonProps } from './components/feedback-button.js';
+export {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  useFormField,
+} from './components/form.js';
 export { Input } from './components/input.js';
 export { Label } from './components/label.js';
+export { RadioGroup, RadioGroupItem } from './components/radio-group.js';
+export {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectScrollDownButton,
+  SelectScrollUpButton,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from './components/select.js';
 export { Separator } from './components/separator.js';
 export { Skeleton } from './components/skeleton.js';
 export { Toaster, type ToasterProps, toast } from './components/sonner.js';
+export { Switch } from './components/switch.js';
 export { Textarea } from './components/textarea.js';
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip.js';
 export { cn } from './lib/cn.js';

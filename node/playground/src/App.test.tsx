@@ -43,7 +43,15 @@ describe('App', () => {
 
   it('shows every component group', () => {
     render(<App />);
-    for (const name of ['Boutons', 'Badges', 'Alertes', 'Carte', 'Champs', 'Superpositions']) {
+    for (const name of [
+      'Boutons',
+      'Badges',
+      'Alertes',
+      'Carte',
+      'Champs',
+      'Formulaire',
+      'Superpositions',
+    ]) {
       expect(screen.getByRole('heading', { name })).toBeVisible();
     }
   });

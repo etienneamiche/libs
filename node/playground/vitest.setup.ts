@@ -10,6 +10,11 @@ globalThis.ResizeObserver ??= class {
   disconnect(): void {}
 };
 
+// Nor the pointer capture and scrolling that the Radix Select uses to open its list.
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.releasePointerCapture ??= () => {};
+Element.prototype.scrollIntoView ??= () => {};
+
 afterEach(() => {
   cleanup();
 });
