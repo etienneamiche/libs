@@ -1,0 +1,24 @@
+# @marblestudio/ui
+
+Thèmes et composants communs de l'écosystème `services`, sur Tailwind v4 et les variables de shadcn/ui.
+
+## Utiliser un thème
+
+Dans la feuille principale de l'app, la base puis **un seul** thème :
+
+```css
+@import "@marblestudio/ui/styles.css";
+@import "@marblestudio/ui/themes/tech.css";
+```
+
+| Thème   | Pour                                       |
+| ------- | ------------------------------------------ |
+| `tech`  | Outils techniques, admin, tableaux de bord |
+| `app`   | Applications classiques                    |
+| `spare` | Réserve, pour un troisième usage           |
+
+Chaque thème définit les variables de shadcn en oklch, en clair (`:root`) et en sombre (classe `dark` sur un ancêtre, en général `<html>`). Un test vérifie qu'aucun n'en oublie une, et que chaque paire texte/fond listée dans le test (`textPairs`) garde un contraste d'au moins 4,5:1. Une nouvelle combinaison utilisée par un composant s'ajoute à cette liste.
+
+## Utilitaire
+
+`cn(...)` assemble des classes Tailwind, et la dernière l'emporte en cas de conflit.

@@ -56,3 +56,4 @@ La session principale (Opus) orchestre. Elle confie le travail aux subagents, ch
 - Un fichier venu d'un template, modifié dans le projet, peut profiter à tous les projets : le proposer à l'utilisateur via `/upstream`.
 
 @conventions.md
+@../modules/react/conventions.md

@@ -4,7 +4,10 @@ Bibliothèques communes de l'écosystème services : @marblestudio/ui, thèmes e
 
 ## Spécificités de ce projet
 
-*À compléter : ce qui distingue ce projet des conventions communes (domaine, contraintes, pièges connus).*
+- **Monorepo par écosystème** : `node/` est un espace de travail pnpm (`@marblestudio/ui`, et bientôt le *playground*). `dotnet/` et `python/` viendront en phase 6. Chaque paquet a sa version et son tag (`node-v1.2.0`…).
+- **Un paquet publié se charge sans bundler** : il se compile en `NodeNext`, ses imports relatifs portent l'extension `.js`, et `pnpm build` vérifie que le résultat se charge sous Node (`test:dist`).
+- **Les contrôles de fin de tour du module `react` visent `frontend/`** et ne voient pas `node/` : après une modification, lancer soi-même `pnpm lint`, `pnpm typecheck`, `pnpm test` et `pnpm build` dans `node/`.
+- **Un thème** définit toutes les variables de `styles.css`, en oklch, en clair et en sombre, avec un contraste d'au moins 4,5:1 pour chaque paire texte/fond de `textPairs`, dans le test des thèmes. Un composant qui pose un texte sur un fond nouveau ajoute la paire à cette liste.
 
 ## Conventions communes
 
