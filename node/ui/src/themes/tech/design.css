@@ -345,6 +345,11 @@
   outline: 2px solid transparent;
   outline-offset: -2px;
 }
+/* Its submenu open, the item that opened it has lost focus: it keeps the same forced-colors mark. */
+:root[data-theme="tech"] [data-slot="dropdown-menu-sub-trigger"][data-state="open"] {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
 :root[data-theme="tech"]
   :is(
     [data-slot="dropdown-menu-item"],
