@@ -8,7 +8,7 @@ Les bibliothèques communes de l'écosystème `services`, en un seul dépôt pub
 
 | Paquet | Dossier | Rôle |
 |---|---|---|
-| `@marblestudio/ui` | `node/ui` | Feuille de base Tailwind v4, thèmes `tech`, `app` et `spare` (variables shadcn en oklch), composants shadcn/ui communs, bouton de signalement, utilitaire `cn` |
+| `@marblestudio/ui` | `node/ui` | Feuille de base Tailwind v4, thèmes `tech`, `app` et `spare` (variables shadcn en oklch), composants shadcn/ui communs, bouton de signalement `FeedbackButton`, utilitaire `cn` |
 
 Une app importe `@marblestudio/ui/styles.css`, puis **un seul** thème. Les composants du paquet sont compilés dans `dist/`, et `styles.css` déclare ce dossier comme source de classes pour que Tailwind les génère dans l'app.
 
@@ -24,7 +24,7 @@ Une app importe `@marblestudio/ui/styles.css`, puis **un seul** thème. Les comp
 | **Test des thèmes** : variables complètes, oklch, contraste de 4,5:1 sur la liste `textPairs` | Un thème modifié dans le *playground* ne peut pas casser une app ni l'accessibilité | Une relecture à l'œil |
 | **Composants shadcn/ui copiés dans le paquet**, sur `radix-ui` | Une seule copie pour toutes les apps : une correction se propage par une version | Le CLI shadcn dans chaque app : autant de copies divergentes |
 | **Aucun texte en dur** : libellés et textes lus par un lecteur d'écran passent par des props | Les apps traduisent avec react-i18next ; le paquet n'impose pas de langue | Des textes anglais par défaut, qui fuiraient dans une app française |
-| **`ReportButton` désactivé par `aria-disabled`** tant que `feedback` n'existe pas | Un bouton `disabled` ne reçoit ni survol ni focus : l'infobulle qui explique pourquoi serait invisible | Masquer le bouton, ce qui cacherait la fonction à venir |
+| **`FeedbackButton` indisponible par `aria-disabled`** tant que `feedback` n'existe pas, sa raison en description accessible et en infobulle qui s'ouvre aussi au clic | Un bouton `disabled` ne reçoit ni survol, ni focus, ni toucher : rien n'expliquerait pourquoi il est indisponible | Masquer le bouton, ce qui cacherait la fonction à venir |
 | **Tests** : Vitest, Testing Library et jsdom, sur le comportement (rôles, noms accessibles) | Conventions du module `react` du harness | Les instantanés (snapshots), qui figent la structure |
 
 ## Données

@@ -21,15 +21,15 @@ Chaque thème définit les variables de shadcn en oklch, en clair (`:root`) et e
 
 ## Composants
 
-Les composants de base de shadcn/ui, dans le thème importé : `Alert`, `Badge`, `Button`, `Card`, `Dialog`, `DropdownMenu`, `Input`, `Label`, `Separator`, `Skeleton`, `Textarea`, `Toaster` (et `toast`), `Tooltip`.
+Les composants de base de shadcn/ui, dans le thème importé : `Alert`, `Badge`, `Button`, `Card`, `Dialog`, `DropdownMenu`, `Input`, `Label`, `Separator`, `Skeleton`, `Textarea`, `Toaster` (et `toast`), `Tooltip`. `DropdownMenu` a aussi ses cases à cocher, ses boutons radio et ses sous-menus. Les animations viennent de `tw-animate-css`, importé par `styles.css`.
 
 ```tsx
-import { Button, ReportButton } from '@marblestudio/ui';
+import { Button, FeedbackButton } from '@marblestudio/ui';
 ```
 
-Aucun texte n'est écrit en dur : un libellé ou un texte lu par un lecteur d'écran passe par une prop (`closeLabel` de `DialogContent`, par exemple), traduit par l'app.
+Aucun texte n'est écrit en dur : un libellé ou un texte lu par un lecteur d'écran passe par une prop (`closeLabel` de `DialogContent`, `containerLabel` et `closeLabel` de `Toaster`, par exemple), traduit par l'app.
 
-**`ReportButton`**, le bouton de signalement : sans `onReport`, il reste indisponible et `unavailableReason` explique pourquoi, au survol et aux lecteurs d'écran. Le service `feedback` lui donnera son `onReport`.
+**`FeedbackButton`**, le bouton de signalement (cadrage §10) : sans `onReport`, il reste indisponible, et `unavailableReason` explique pourquoi, au survol, au focus, au clic ou au toucher, et aux lecteurs d'écran. Il ne soumet jamais un formulaire. Le service `feedback` lui donnera son `onReport`.
 
 ## Utilitaire
 

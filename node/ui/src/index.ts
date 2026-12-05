@@ -23,17 +23,24 @@ export {
 } from './components/dialog.js';
 export {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from './components/dropdown-menu.js';
+export { FeedbackButton, type FeedbackButtonProps } from './components/feedback-button.js';
 export { Input } from './components/input.js';
 export { Label } from './components/label.js';
-export { ReportButton, type ReportButtonProps } from './components/report-button.js';
 export { Separator } from './components/separator.js';
 export { Skeleton } from './components/skeleton.js';
 export { Toaster, type ToasterProps, toast } from './components/sonner.js';
