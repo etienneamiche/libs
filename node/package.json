@@ -7,11 +7,13 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "pnpm build:ui && pnpm --filter @marblestudio/playground dev",
+    "build:ui": "pnpm --filter @marblestudio/ui build",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write --error-on-warnings .",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm build:ui && pnpm -r typecheck",
     "build": "pnpm -r build && pnpm -r --if-present test:dist",
-    "test": "pnpm -r test"
+    "test": "pnpm build:ui && pnpm -r test"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

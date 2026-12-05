@@ -1,8 +1,10 @@
 /* `spare` theme of @marblestudio/ui: reserved for a third use: sea green.
    shadcn variables in oklch, imported after `@marblestudio/ui/styles.css`.
-   Dark mode applies with the `dark` class on an ancestor (usually <html>). */
+   The app sets `data-theme="spare"` on <html>, and the `dark` class for dark mode.
+   Provisional: a single palette, until this theme gets its own design. */
 
-:root {
+:root[data-theme="spare"],
+:root[data-theme="spare"][data-palette="default"] {
   --radius: 0.625rem;
   --background: oklch(0.985 0.006 165);
   --foreground: oklch(0.21 0.018 165);
@@ -21,7 +23,7 @@
   --destructive: oklch(0.577 0.215 27);
   --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.915 0.012 165);
-  --input: oklch(0.915 0.012 165);
+  --input: oklch(0.62 0.012 165);
   --ring: oklch(0.5 0.12 165);
   --chart-1: oklch(0.5 0.12 165);
   --chart-2: oklch(0.62 0.14 225);
@@ -38,7 +40,8 @@
   --sidebar-ring: oklch(0.5 0.12 165);
 }
 
-.dark {
+:root[data-theme="spare"].dark,
+:root[data-theme="spare"][data-palette="default"].dark {
   --background: oklch(0.17 0.018 165);
   --foreground: oklch(0.96 0.006 165);
   --card: oklch(0.21 0.018 165);
@@ -56,7 +59,7 @@
   --destructive: oklch(0.704 0.191 22);
   --destructive-foreground: oklch(0.17 0 0);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --input: oklch(0.52 0.012 165);
   --ring: oklch(0.68 0.102 165);
   --chart-1: oklch(0.68 0.102 165);
   --chart-2: oklch(0.7 0.13 225);

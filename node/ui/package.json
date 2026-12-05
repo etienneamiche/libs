@@ -13,14 +13,14 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./src/styles.css",
-    "./themes/tech.css": "./src/themes/tech.css",
+    "./themes/tech.css": "./src/themes/tech/index.css",
     "./themes/app.css": "./src/themes/app.css",
     "./themes/spare.css": "./src/themes/spare.css"
   },
   "files": [
     "dist",
     "src/styles.css",
-    "src/themes/*.css"
+    "src/themes/**/*.css"
   ],
   "repository": {
     "type": "git",
@@ -31,9 +31,12 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "test:dist": "node --input-type=module -e \"const m = await import('@marblestudio/ui'); if (typeof m.cn !== 'function') throw new Error('cn is not exported by dist');\""
+    "test:dist": "node --input-type=module -e \"const m = await import('@marblestudio/ui'); if (typeof m.cn !== 'function' || typeof m.defaultPalette !== 'function') throw new Error('dist is missing an export');\""
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/space-grotesk": "^5.3.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.88.0",

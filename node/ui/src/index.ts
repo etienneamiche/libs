@@ -47,3 +47,12 @@ export { Toaster, type ToasterProps, toast } from './components/sonner.js';
 export { Textarea } from './components/textarea.js';
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip.js';
 export { cn } from './lib/cn.js';
+export {
+  defaultPalette,
+  isPalette,
+  type PaletteName,
+  type ThemeName,
+  themeCatalog,
+  themeNames,
+} from './themes/catalog.js';
+export { type AppearanceMode, useAppearance } from './themes/useAppearance.js';

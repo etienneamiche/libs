@@ -1,0 +1,5 @@
+/* The base stylesheet, then every theme: each one only applies under its own `data-theme`. */
+@import "@marblestudio/ui/styles.css";
+@import "@marblestudio/ui/themes/tech.css";
+@import "@marblestudio/ui/themes/app.css";
+@import "@marblestudio/ui/themes/spare.css";

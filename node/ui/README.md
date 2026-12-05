@@ -4,20 +4,32 @@ Thèmes et composants communs de l'écosystème `services`, sur Tailwind v4 et l
 
 ## Utiliser un thème
 
-Dans la feuille principale de l'app, la base puis **un seul** thème :
+Dans la feuille principale de l'app, la base puis **un seul** thème, choisi à la création :
 
 ```css
 @import "@marblestudio/ui/styles.css";
 @import "@marblestudio/ui/themes/tech.css";
 ```
 
-| Thème   | Pour                                       |
-| ------- | ------------------------------------------ |
-| `tech`  | Outils techniques, admin, tableaux de bord |
-| `app`   | Applications classiques                    |
-| `spare` | Réserve, pour un troisième usage           |
+| Thème   | Design                                                                   | Palettes                                          |
+| ------- | ------------------------------------------------------------------------ | ------------------------------------------------- |
+| `tech`  | Chamfer UI : angles coupés à 45°, mono en majuscules, grille, sans ombre | `aero`, `rally`, `acid`, `amber`, `braun`, `mono` |
+| `app`   | Provisoire, en attendant son design                                      | `default`                                         |
+| `spare` | Provisoire, en attendant son design                                      | `default`                                         |
 
-Chaque thème définit les variables de shadcn en oklch, en clair (`:root`) et en sombre (classe `dark` sur un ancêtre, en général `<html>`). Un test vérifie qu'aucun n'en oublie une, et que chaque paire texte/fond listée dans le test (`textPairs`) garde un contraste d'au moins 4,5:1. Une nouvelle combinaison utilisée par un composant s'ajoute à cette liste.
+Un thème est un design complet : ses règles ciblent les `data-slot` et `data-variant` des composants, et il importe ses polices (Fontsource). Chaque palette existe en clair et en sombre. Un test vérifie, pour chacune, que les variables de shadcn sont toutes définies en oklch, que chaque paire texte/fond de `textPairs` garde un contraste d'au moins 4,5:1 et chaque bord de champ (`edgePairs`) 3:1.
+
+Le thème, la palette et le mode s'appliquent par `useAppearance`, qui pose `data-theme`, `data-palette` et la classe `dark` sur `<html>` et retient le choix de l'utilisateur dans le navigateur. Le mode `system` suit celui du système :
+
+```tsx
+import { useAppearance } from '@marblestudio/ui';
+
+const { palette, setPalette, mode, setMode } = useAppearance('tech');
+```
+
+Sans `data-theme` sur `<html>`, la feuille du thème n'agit pas, et `useAppearance` ne le pose qu'après le premier rendu : l'app l'écrit donc aussi dans son `index.html` (`<html lang="fr" data-theme="tech">`), pour que la première image soit déjà dans le thème.
+
+`themeCatalog` liste les thèmes et leurs palettes ; `themeNames`, `defaultPalette(theme)` et `isPalette(theme, value)` en dérivent, avec les types `ThemeName`, `PaletteName` et `AppearanceMode`.
 
 ## Composants
 

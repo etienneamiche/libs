@@ -1,0 +1,424 @@
+/* Design of the `tech` theme, from the Chamfer UI design system: rally and analog brutalism.
+   Corners cut at 45°, no radius, no shadow, mono uppercase labels, a grid behind the page.
+   Every rule is scoped to `data-theme="tech"` on <html>, so the playground can switch themes. */
+
+/* shadcn variables, from the tokens of the active palette (palettes.css). */
+:root[data-theme="tech"] {
+  --radius: 0rem;
+  --background: var(--tech-bg);
+  --foreground: var(--tech-ink);
+  --card: var(--tech-surface);
+  --card-foreground: var(--tech-ink);
+  --popover: var(--tech-surface);
+  --popover-foreground: var(--tech-ink);
+  --primary: var(--tech-accent);
+  --primary-foreground: var(--tech-accent-ink);
+  --secondary: var(--tech-surface-2);
+  --secondary-foreground: var(--tech-ink);
+  --muted: var(--tech-surface-2);
+  --muted-foreground: var(--tech-ink-2);
+  --accent: var(--tech-accent-soft);
+  --accent-foreground: var(--tech-ink);
+  --destructive: var(--tech-alert);
+  --destructive-foreground: var(--tech-alert-ink);
+  --border: var(--tech-border);
+  --input: var(--tech-input);
+  --ring: var(--tech-accent);
+  --chart-1: var(--tech-accent);
+  --chart-2: var(--tech-accent-2);
+  --chart-3: var(--tech-success);
+  --chart-4: var(--tech-warning);
+  --chart-5: var(--tech-alert);
+  --sidebar: var(--tech-surface);
+  --sidebar-foreground: var(--tech-ink);
+  --sidebar-primary: var(--tech-accent);
+  --sidebar-primary-foreground: var(--tech-accent-ink);
+  --sidebar-accent: var(--tech-accent-soft);
+  --sidebar-accent-foreground: var(--tech-ink);
+  --sidebar-border: var(--tech-border);
+  --sidebar-ring: var(--tech-accent);
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --tech-font-display: "Space Grotesk Variable", system-ui, sans-serif;
+  --tech-cut-sm: 6px;
+  --tech-cut-md: 12px;
+  --tech-grid-pitch: 24px;
+  --tech-grid-line: var(--tech-grid);
+  /* Hazard band of destructive controls, so they differ from primary ones by more than hue. */
+  --tech-hazard: repeating-linear-gradient(
+    -45deg,
+    var(--destructive-foreground) 0 3px,
+    transparent 3px 6px
+  );
+}
+
+/* The grid recedes on a light page. */
+:root[data-theme="tech"]:not(.dark) {
+  --tech-grid-line: color-mix(in oklch, var(--tech-grid) 55%, transparent);
+}
+
+/* Unlayered, so it wins over the Tailwind utilities of the components (`rounded-md`, `shadow-xs`). */
+:root[data-theme="tech"] *,
+:root[data-theme="tech"] *::before,
+:root[data-theme="tech"] *::after {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-theme="tech"] body {
+  font-size: 14px;
+  line-height: 1.55;
+  background-image:
+    linear-gradient(to right, var(--tech-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--tech-grid-line) 1px, transparent 1px);
+  background-size: var(--tech-grid-pitch) var(--tech-grid-pitch);
+  background-position: -1px -1px;
+}
+
+:root[data-theme="tech"] :is(h1, h2, h3, h4, [data-slot="card-title"], [data-slot="dialog-title"]) {
+  font-family: var(--tech-font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Anything that takes focus keeps a visible square outline. Zero specificity: the chamfered
+   boxes below turn it off and show focus on their edge instead. */
+:root[data-theme="tech"] :where(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Chamfered box: the clip cuts two opposite corners, the border runs along the cut as two
+   diagonal strokes, and every color comes from --tech-edge and --tech-fill. Focus changes the
+   edge, since a clip also cuts outlines and rings. `:where` keeps the list at zero specificity,
+   so the per-component rules below override it. */
+:root[data-theme="tech"]
+  :where(
+    [data-slot="button"]:not([data-variant="link"]),
+    [data-slot="badge"],
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="card"],
+    [data-slot="alert"],
+    [data-slot="dialog-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="tooltip-content"]
+  ) {
+  --tech-cut: var(--tech-cut-sm);
+  --tech-cut-end: var(--tech-cut);
+  --tech-edge: var(--border);
+  --tech-fill: var(--card);
+  --tech-edge-width: 1px;
+  --tech-mark: none;
+  --tech-mark-width: 0px;
+  border: var(--tech-edge-width) solid var(--tech-edge);
+  background:
+    var(--tech-mark) left / var(--tech-mark-width) 100% no-repeat padding-box,
+    linear-gradient(
+      to bottom right,
+      transparent 50%,
+      var(--tech-edge) 50%,
+      var(--tech-edge) calc(50% + var(--tech-edge-width)),
+      transparent calc(50% + var(--tech-edge-width))
+    )
+    top left / var(--tech-cut) var(--tech-cut) no-repeat border-box,
+    linear-gradient(
+      to bottom right,
+      transparent calc(50% - var(--tech-edge-width)),
+      var(--tech-edge) calc(50% - var(--tech-edge-width)),
+      var(--tech-edge) 50%,
+      transparent 50%
+    )
+    bottom right / var(--tech-cut-end) var(--tech-cut-end) no-repeat border-box,
+    var(--tech-fill);
+  clip-path: polygon(
+    var(--tech-cut) 0,
+    100% 0,
+    100% calc(100% - var(--tech-cut-end)),
+    calc(100% - var(--tech-cut-end)) 100%,
+    0 100%,
+    0 var(--tech-cut)
+  );
+  outline: none;
+}
+
+:root[data-theme="tech"]
+  :is([data-slot="card"], [data-slot="alert"], [data-slot="dialog-content"]) {
+  --tech-cut: var(--tech-cut-md);
+}
+
+/* Buttons: mono, uppercase, filled or outlined. */
+:root[data-theme="tech"] [data-slot="button"] {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: none;
+}
+:root[data-theme="tech"] [data-slot="button"][data-size="sm"] {
+  font-size: 11px;
+}
+:root[data-theme="tech"] [data-slot="button"][data-variant="default"] {
+  --tech-edge: var(--primary);
+  --tech-fill: var(--primary);
+  color: var(--primary-foreground);
+}
+:root[data-theme="tech"] [data-slot="button"][data-variant="destructive"] {
+  --tech-edge: var(--destructive);
+  --tech-fill: var(--destructive);
+  --tech-mark: var(--tech-hazard);
+  --tech-mark-width: 6px;
+  color: var(--destructive-foreground);
+}
+:root[data-theme="tech"] [data-slot="button"][data-variant="outline"] {
+  --tech-edge: var(--primary);
+  --tech-fill: var(--card);
+  color: var(--primary);
+}
+:root[data-theme="tech"] [data-slot="button"][data-variant="secondary"] {
+  --tech-edge: var(--border);
+  --tech-fill: var(--secondary);
+  color: var(--secondary-foreground);
+}
+:root[data-theme="tech"] [data-slot="button"][data-variant="ghost"] {
+  --tech-edge: transparent;
+  --tech-fill: transparent;
+  color: var(--muted-foreground);
+}
+:root[data-theme="tech"] [data-slot="button"][data-variant="link"] {
+  font-family: var(--font-mono);
+  text-transform: none;
+}
+
+@media (hover: hover) {
+  :root[data-theme="tech"] [data-slot="button"]:not(:disabled, [aria-disabled="true"]):hover {
+    --tech-edge: var(--foreground);
+  }
+  :root[data-theme="tech"]
+    [data-slot="button"][data-variant="default"]:not(:disabled, [aria-disabled="true"]):hover {
+    --tech-fill: color-mix(in oklch, var(--primary) 85%, var(--foreground));
+  }
+  :root[data-theme="tech"]
+    [data-slot="button"][data-variant="destructive"]:not(:disabled, [aria-disabled="true"]):hover {
+    --tech-fill: color-mix(in oklch, var(--destructive) 85%, var(--foreground));
+  }
+  :root[data-theme="tech"]
+    [data-slot="button"][data-variant="outline"]:not(:disabled, [aria-disabled="true"]):hover {
+    --tech-fill: var(--primary);
+    color: var(--primary-foreground);
+  }
+  :root[data-theme="tech"]
+    [data-slot="button"][data-variant="ghost"]:not(:disabled, [aria-disabled="true"]):hover {
+    --tech-edge: var(--border);
+    --tech-fill: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+}
+
+/* Focus: a double line, the ink edge then a page-colored inner line, so it shows even when the
+   fill is close to the ink. */
+:root[data-theme="tech"] :is([data-slot="button"], [data-slot="badge"]):focus-visible {
+  --tech-edge: var(--foreground);
+  --tech-edge-width: 2px;
+  box-shadow: inset 0 0 0 2px var(--background);
+}
+
+/* Touch screens: a target of at least 44px. */
+@media (pointer: coarse) {
+  :root[data-theme="tech"] [data-slot="button"] {
+    min-height: 44px;
+  }
+  :root[data-theme="tech"] [data-slot="button"][data-size="icon"] {
+    min-width: 44px;
+  }
+}
+
+/* Badges: small mono plates. */
+:root[data-theme="tech"] [data-slot="badge"] {
+  --tech-cut: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+:root[data-theme="tech"] [data-slot="badge"][data-variant="default"] {
+  --tech-edge: var(--primary);
+  --tech-fill: var(--primary);
+  color: var(--primary-foreground);
+}
+:root[data-theme="tech"] [data-slot="badge"][data-variant="secondary"] {
+  --tech-edge: var(--secondary);
+  --tech-fill: var(--secondary);
+  color: var(--secondary-foreground);
+}
+:root[data-theme="tech"] [data-slot="badge"][data-variant="destructive"] {
+  --tech-edge: var(--destructive);
+  --tech-fill: var(--destructive);
+  --tech-mark: var(--tech-hazard);
+  --tech-mark-width: 4px;
+  color: var(--destructive-foreground);
+}
+:root[data-theme="tech"] [data-slot="badge"][data-variant="outline"] {
+  --tech-edge: var(--border);
+  --tech-fill: var(--background);
+  color: var(--foreground);
+}
+
+/* Fields: a recessed well, the edge turns to the accent on focus and to the alert when invalid. */
+:root[data-theme="tech"] :is([data-slot="input"], [data-slot="textarea"]) {
+  --tech-edge: var(--input);
+  --tech-fill: var(--background);
+}
+/* The resize grip sits in the bottom right corner: only the top left one is cut. */
+:root[data-theme="tech"] [data-slot="textarea"] {
+  --tech-cut-end: 0px;
+}
+:root[data-theme="tech"] :is([data-slot="input"], [data-slot="textarea"]):focus-visible {
+  --tech-edge: var(--ring);
+  --tech-edge-width: 2px;
+}
+:root[data-theme="tech"] :is([data-slot="input"], [data-slot="textarea"])[aria-invalid="true"] {
+  --tech-edge: var(--destructive);
+}
+:root[data-theme="tech"]
+  :is([data-slot="input"], [data-slot="textarea"])[aria-invalid="true"]:focus-visible {
+  --tech-edge: var(--destructive);
+  --tech-edge-width: 2px;
+}
+:root[data-theme="tech"] [data-slot="label"] {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* Panels. */
+:root[data-theme="tech"] [data-slot="alert"][data-variant="destructive"] {
+  --tech-edge: var(--destructive);
+  --tech-fill: var(--tech-alert-soft);
+}
+:root[data-theme="tech"] :is([data-slot="alert-title"], [data-slot="card-description"]) {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+:root[data-theme="tech"] [data-slot="card-title"] {
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+:root[data-theme="tech"] [data-slot="card-header"] {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--tech-grid);
+}
+:root[data-theme="tech"] [data-slot="separator"] {
+  background: var(--tech-grid);
+}
+
+/* Overlays. */
+:root[data-theme="tech"] [data-slot="dialog-overlay"] {
+  background: oklch(0 0 0 / 0.78);
+}
+:root[data-theme="tech"] [data-slot="dialog-content"] {
+  --tech-edge: var(--tech-border-strong);
+  --tech-fill: var(--popover);
+}
+:root[data-theme="tech"]
+  :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) {
+  --tech-fill: var(--popover);
+}
+/* Menu items, not the trigger, show focus by their highlight: a solid accent bar rather than a
+   faint tint. */
+:root[data-theme="tech"]
+  :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"]
+  ):focus-visible {
+  outline: none;
+}
+:root[data-theme="tech"]
+  :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"]
+  ):is([data-highlighted], [data-state="open"]) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+:root[data-theme="tech"]
+  [data-slot="dropdown-menu-item"][data-variant="destructive"][data-highlighted] {
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+}
+:root[data-theme="tech"] [data-highlighted] [data-slot="dropdown-menu-shortcut"] {
+  color: inherit;
+}
+:root[data-theme="tech"]
+  :is([data-slot="dropdown-menu-label"], [data-slot="dropdown-menu-shortcut"]) {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+:root[data-theme="tech"] [data-slot="tooltip-content"] {
+  --tech-cut: 5px;
+  --tech-edge: var(--foreground);
+  --tech-fill: var(--foreground);
+  color: var(--background);
+  font-family: var(--font-mono);
+}
+/* The arrow would stick out of the cut shape. */
+:root[data-theme="tech"] [data-slot="tooltip-arrow"] {
+  display: none;
+}
+
+/* Notifications (sonner, whose own rules are as specific as these): a mono plate with a
+   strong edge and a colored bar on the left for its type. */
+:root[data-theme="tech"] [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  --tech-toast-mark: var(--primary);
+  border-radius: 0;
+  box-shadow: none;
+  border: 1px solid var(--tech-border-strong);
+  border-left: 5px solid var(--tech-toast-mark);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+:root[data-theme="tech"] [data-sonner-toaster] [data-sonner-toast][data-type="error"] {
+  --tech-toast-mark: var(--destructive);
+}
+:root[data-theme="tech"] [data-sonner-toaster] [data-sonner-toast][data-type="success"] {
+  --tech-toast-mark: var(--tech-success);
+}
+:root[data-theme="tech"] [data-sonner-toaster] [data-sonner-toast] [data-close-button] {
+  border-radius: 0;
+}
+
+/* Skeleton: a hatched plate that steps along, instead of a soft pulse. */
+:root[data-theme="tech"] [data-slot="skeleton"] {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--muted) 0 6px,
+    color-mix(in oklch, var(--muted) 45%, var(--background)) 6px 12px
+  );
+  animation: tech-skeleton 0.8s steps(4) infinite;
+}
+@keyframes tech-skeleton {
+  to {
+    /* One horizontal period of the stripes: 12px across, at 45°. */
+    background-position: 16.97px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="tech"]
+    :is([data-slot$="-content"], [data-slot="dialog-overlay"], [data-slot="skeleton"]) {
+    animation: none;
+  }
+}

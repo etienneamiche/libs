@@ -55,7 +55,6 @@ export function FeedbackButton({
       type="button"
       variant={variant}
       size={size}
-      data-slot="feedback-button"
       className={cn(!available && 'cursor-not-allowed opacity-50', className)}
       // aria-disabled rather than disabled: a disabled button gets no hover, focus or tap, so
       // nothing could explain why it is unavailable.

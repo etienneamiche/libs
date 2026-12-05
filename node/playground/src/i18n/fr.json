@@ -1,0 +1,97 @@
+{
+  "title": "Playground de thèmes",
+  "toolbar": {
+    "themes": "Thème",
+    "palettes": "Palette",
+    "modes": "Mode",
+    "theme": {
+      "tech": "Tech",
+      "app": "App",
+      "spare": "Spare"
+    },
+    "palette": {
+      "aero": "Aero",
+      "rally": "Rally",
+      "acid": "Acid",
+      "amber": "Amber",
+      "braun": "Braun",
+      "mono": "Mono",
+      "default": "Défaut"
+    },
+    "mode": {
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système"
+    }
+  },
+  "gallery": {
+    "buttons": "Boutons",
+    "badges": "Badges",
+    "alerts": "Alertes",
+    "card": "Carte",
+    "fields": "Champs",
+    "overlays": "Superpositions",
+    "feedback": "Signalement",
+    "loading": "Chargement",
+    "variant": {
+      "default": "Principal",
+      "secondary": "Secondaire",
+      "destructive": "Destructif",
+      "outline": "Contour",
+      "ghost": "Discret",
+      "link": "Lien"
+    },
+    "size": {
+      "sm": "Petit",
+      "default": "Moyen",
+      "lg": "Grand"
+    },
+    "disabled": "Désactivé",
+    "add": "Ajouter",
+    "delete": "Supprimer",
+    "alertTitle": "Information",
+    "alertText": "Un message neutre pour l'utilisateur.",
+    "alertErrorTitle": "Erreur",
+    "alertErrorText": "L'enregistrement a échoué. Réessayez dans un instant.",
+    "cardTitle": "Facture n° 42",
+    "cardDescription": "Émise le 5 décembre",
+    "cardContent": "Montant : 1 250 €",
+    "cardAction": "Voir",
+    "name": "Nom",
+    "namePlaceholder": "Ada Lovelace",
+    "email": "E-mail",
+    "emailError": "Adresse e-mail invalide",
+    "comment": "Commentaire",
+    "disabledField": "Champ désactivé",
+    "dialogOpen": "Ouvrir un dialogue",
+    "dialogTitle": "Supprimer la facture ?",
+    "dialogText": "Cette action est définitive.",
+    "cancel": "Annuler",
+    "confirm": "Supprimer",
+    "close": "Fermer",
+    "menuOpen": "Ouvrir un menu",
+    "menuNative": "Menu sur un bouton natif",
+    "menuLabel": "Mon compte",
+    "menuProfile": "Profil",
+    "menuSettings": "Paramètres",
+    "menuShortcut": "Ctrl+,",
+    "menuGrid": "Afficher la grille",
+    "menuDensity": "Densité",
+    "menuCompact": "Compacte",
+    "menuComfortable": "Confortable",
+    "menuMore": "Plus",
+    "menuExport": "Exporter",
+    "menuLogout": "Se déconnecter",
+    "tooltipOpen": "Survoler",
+    "tooltipText": "Une infobulle",
+    "toastOpen": "Afficher une notification",
+    "toastText": "Modifications enregistrées",
+    "feedbackLabel": "Signaler un problème",
+    "feedbackUnavailable": "Le signalement arrivera avec le service feedback",
+    "feedbackOpened": "Formulaire de signalement ouvert"
+  },
+  "toaster": {
+    "label": "Notifications",
+    "close": "Fermer"
+  }
+}
