@@ -9,8 +9,8 @@ type Channel = {
 };
 
 const channels: readonly Channel[] = [
-  { key: 'l', label: 'lightness', max: 1, step: 0.005 },
-  { key: 'c', label: 'chroma', max: 0.4, step: 0.002 },
+  { key: 'l', label: 'lightness', max: 1, step: 0.001 },
+  { key: 'c', label: 'chroma', max: 0.4, step: 0.001 },
   { key: 'h', label: 'hue', max: 360, step: 1 },
 ];
 

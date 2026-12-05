@@ -4,7 +4,7 @@
 /** Light variables live in `:root`, dark ones in `.dark`. */
 export type ThemeMode = 'light' | 'dark';
 
-export const themeSelectors: Readonly<Record<ThemeMode, string>> = {
+const themeSelectors: Readonly<Record<ThemeMode, string>> = {
   light: ':root',
   dark: '.dark',
 };
@@ -92,7 +92,7 @@ export function formatOklch({ l, c, h, alpha }: Oklch): string {
 }
 
 /** WCAG relative luminance of an opaque oklch color, clipped to sRGB; undefined otherwise. */
-export function relativeLuminance(value: string): number | undefined {
+function relativeLuminance(value: string): number | undefined {
   const color = parseOklch(value);
   if (!color || color.alpha !== undefined) return undefined;
   const { l, c, h } = color;

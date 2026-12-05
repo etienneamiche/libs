@@ -23,6 +23,7 @@ export function App() {
 
   return (
     <TooltipProvider>
+      <title>{t('title')}</title>
       <style>{css}</style>
       <div className="flex h-screen flex-col">
         <Toolbar

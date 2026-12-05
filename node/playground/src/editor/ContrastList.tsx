@@ -43,11 +43,11 @@ export function ContrastList({ variables }: ContrastListProps) {
               className="rounded-sm border px-1.5 font-semibold"
               style={{ color: fgValue, background: bgValue }}
             >
-              Aa
+              {t('contrast.sample')}
             </span>
             <span className="font-mono">{t('contrast.pair', { fg, bg })}</span>
             <span className="ml-auto tabular-nums">
-              {ratio === undefined ? t('contrast.unknown') : `${ratio.toFixed(2)}:1`}
+              {ratio === undefined ? t('contrast.unknown') : t('contrast.ratio', { value: ratio })}
             </span>
             <Badge variant={pass ? 'secondary' : 'destructive'}>
               {pass ? t('contrast.pass') : t('contrast.fail')}

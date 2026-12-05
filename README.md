@@ -17,6 +17,8 @@ pnpm install
 pnpm lint; pnpm typecheck; pnpm test; pnpm build
 ```
 
+Le *playground* utilise `@marblestudio/ui` compilé : `typecheck`, `test` et `dev` compilent `ui` d'abord, même sur un clone neuf.
+
 ## Playground
 
 ```powershell
