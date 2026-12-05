@@ -25,6 +25,7 @@ Une app importe `@marblestudio/ui/styles.css`, puis **un seul** thème. Les comp
 | **Composants shadcn/ui copiés dans le paquet**, sur `radix-ui` | Une seule copie pour toutes les apps : une correction se propage par une version | Le CLI shadcn dans chaque app : autant de copies divergentes |
 | **Aucun texte en dur** : libellés et textes lus par un lecteur d'écran passent par des props | Les apps traduisent avec react-i18next ; le paquet n'impose pas de langue | Des textes anglais par défaut, qui fuiraient dans une app française |
 | **`FeedbackButton` indisponible par `aria-disabled`** tant que `feedback` n'existe pas, sa raison en description accessible et en infobulle qui s'ouvre aussi au clic | Un bouton `disabled` ne reçoit ni survol, ni focus, ni toucher : rien n'expliquerait pourquoi il est indisponible | Masquer le bouton, ce qui cacherait la fonction à venir |
+| **Animations par `tw-animate-css`**, importé par `styles.css` | Les composants shadcn s'en servent pour ouvrir et fermer dialogues, menus et infobulles ; c'est la bibliothèque que shadcn recommande pour Tailwind v4 | `tailwindcss-animate`, un plugin JavaScript que Tailwind v4 ne charge plus par défaut |
 | **Tests** : Vitest, Testing Library et jsdom, sur le comportement (rôles, noms accessibles) | Conventions du module `react` du harness | Les instantanés (snapshots), qui figent la structure |
 
 ## Données

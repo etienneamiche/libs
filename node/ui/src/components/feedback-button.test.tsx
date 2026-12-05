@@ -13,6 +13,31 @@ describe('FeedbackButton', () => {
     expect(button).toHaveAccessibleDescription(reason);
   });
 
+  it("keeps the app's own description alongside the reason", () => {
+    render(
+      <>
+        <p id="hint">Opens in a new panel</p>
+        <FeedbackButton
+          label="Report a problem"
+          unavailableReason={reason}
+          aria-describedby="hint"
+        />
+        <FeedbackButton
+          label="Send feedback"
+          unavailableReason={reason}
+          onReport={() => {}}
+          aria-describedby="hint"
+        />
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'Report a problem' })).toHaveAccessibleDescription(
+      `Opens in a new panel ${reason}`,
+    );
+    expect(screen.getByRole('button', { name: 'Send feedback' })).toHaveAccessibleDescription(
+      'Opens in a new panel',
+    );
+  });
+
   it('shows why on hover', async () => {
     render(<FeedbackButton label="Report a problem" unavailableReason={reason} />);
     await userEvent.hover(screen.getByRole('button', { name: 'Report a problem' }));

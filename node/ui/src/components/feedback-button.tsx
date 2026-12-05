@@ -27,6 +27,7 @@ export function FeedbackButton({
   variant = 'outline',
   size = 'sm',
   className,
+  'aria-describedby': describedBy,
   ...props
 }: FeedbackButtonProps) {
   const reasonId = useId();
@@ -59,7 +60,7 @@ export function FeedbackButton({
       // aria-disabled rather than disabled: a disabled button gets no hover, focus or tap, so
       // nothing could explain why it is unavailable.
       aria-disabled={available ? undefined : true}
-      aria-describedby={available ? undefined : reasonId}
+      aria-describedby={available ? describedBy : [describedBy, reasonId].filter(Boolean).join(' ')}
       onClick={available ? onReport : showReason}
     >
       <MessageSquareWarningIcon aria-hidden="true" />
