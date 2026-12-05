@@ -1,5 +1,5 @@
-// Adds a standard shadcn theme (its `:root` and `.dark` variables) as a palette of one of our
-// themes: `pnpm import:palette --theme spare --palette ocean --from path/to/theme.css`.
+// Adds a standard shadcn theme (its `:root` and `.dark` variables) as a palette of a theme without
+// a design layer, `spare` today: `pnpm import:palette --theme spare --palette ocean --from path/to/theme.css`.
 // It writes the palette into `src/themes/<theme>/palettes.css`, replacing it if it is already
 // there, adds its name to `src/themes/catalog.ts`, and lists what it derived or adjusted.
 

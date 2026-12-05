@@ -186,16 +186,21 @@ describe('importShadcnTheme', () => {
   });
 
   it('keeps white text on a saturated primary when white is enough', () => {
-    // A red primary of shadcn v4: its pale pink text is under 4.5:1, white is above.
+    // The red theme of shadcn v4: its primary is under 4.5:1 on the page, so it is darkened, and
+    // white text passes on the darkened red.
     const red = shadcnNeutral
-      .replace('--primary: oklch(0.205 0 0);', '--primary: oklch(0.577 0.245 27.325);')
+      .replace('--primary: oklch(0.205 0 0);', '--primary: oklch(0.637 0.237 25.331);')
       .replace(
         '--primary-foreground: oklch(0.985 0 0);',
         '--primary-foreground: oklch(0.971 0.013 17.38);',
       );
     const { light } = importShadcnTheme(red);
+    expect(light.get('primary')).not.toBe('oklch(0.637 0.237 25.331)');
     const ink = parseColor(light.get('primary-foreground') ?? '');
     expect(ink?.lch[0]).toBeGreaterThan(0.9);
+    expect(
+      contrastRatio(light.get('primary-foreground') ?? '', light.get('primary') ?? ''),
+    ).toBeGreaterThanOrEqual(minTextContrast);
   });
 
   it('lays translucent text over the page, and says so', () => {

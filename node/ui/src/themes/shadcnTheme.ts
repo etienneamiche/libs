@@ -1,6 +1,6 @@
 /* Import of a standard shadcn theme (the `:root` and `.dark` variables that the shadcn themes page,
-   tweakcn or a Tailwind template give) as a palette of one of our themes. Used by
-   `scripts/importPalette.mjs`; kept free of DOM and file access so the tests can drive it. */
+   tweakcn or a Tailwind template give) as a palette of a theme without a design layer (`spare`).
+   Used by `scripts/importPalette.mjs`; kept free of DOM and file access so the tests can drive it. */
 
 import {
   contrastRatio,
@@ -326,9 +326,15 @@ function convertMode(
     (value) => edgePairs.every(([, on]) => (contrastRatio(value, get(on)) ?? 0) >= minEdgeContrast),
     darkPage ? 0 : 1,
   );
-  // Text: 4.5:1 or more on every background it is drawn on (WCAG 1.4.3).
+  // Text: 4.5:1 or more on every background it is drawn on (WCAG 1.4.3). A color that is also
+  // a background (the primary under its text) is settled first, so that its text is measured on
+  // its final value.
+  const backgrounds = new Set<string>(textPairs.map(([, bg]) => bg));
+  const ordered = [...textPairs].sort(
+    ([a], [b]) => Number(backgrounds.has(b)) - Number(backgrounds.has(a)),
+  );
   for (let pass = 0; pass < 4; pass++) {
-    for (const [fg, bg] of textPairs) {
+    for (const [fg, bg] of ordered) {
       if (!out.has(fg) || !out.has(bg)) continue;
       const ratio = contrastRatio(get(fg), get(bg));
       if (ratio !== undefined && ratio >= minTextContrast) continue;
@@ -377,6 +383,12 @@ function convertMode(
       notes.push(
         `${mode}: --${fg} on --${bg} stays at ${ratio.toFixed(2)}:1, under ${minTextContrast}:1.`,
       );
+    }
+  }
+  for (const [edge, bg] of edgePairs) {
+    const ratio = contrastRatio(get(edge), get(bg));
+    if (ratio === undefined || ratio < minEdgeContrast) {
+      notes.push(`${mode}: --${edge} on --${bg} stays under ${minEdgeContrast}:1.`);
     }
   }
   return out;
