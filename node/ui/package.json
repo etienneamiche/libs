@@ -15,7 +15,7 @@
     "./styles.css": "./src/styles.css",
     "./themes/tech.css": "./src/themes/tech/index.css",
     "./themes/app.css": "./src/themes/app.css",
-    "./themes/spare.css": "./src/themes/spare.css"
+    "./themes/spare.css": "./src/themes/spare/index.css"
   },
   "files": [
     "dist",
@@ -31,7 +31,8 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "test:dist": "node --input-type=module -e \"const m = await import('@marblestudio/ui'); if (typeof m.cn !== 'function' || typeof m.defaultPalette !== 'function') throw new Error('dist is missing an export');\""
+    "test:dist": "node --input-type=module -e \"const m = await import('@marblestudio/ui'); if (typeof m.cn !== 'function' || typeof m.defaultPalette !== 'function') throw new Error('dist is missing an export');\"",
+    "import:palette": "tsc -p tsconfig.build.json && node scripts/importPalette.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

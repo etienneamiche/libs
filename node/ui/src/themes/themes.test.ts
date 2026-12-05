@@ -19,7 +19,7 @@ const read = (path: string): string => readFileSync(new URL(path, src), 'utf8');
 const sources: Record<string, string[]> = {
   tech: ['themes/tech/design.css', 'themes/tech/palettes.css'],
   app: ['themes/app.css'],
-  spare: ['themes/spare.css'],
+  spare: ['themes/spare/palettes.css'],
 };
 
 /** Text pairs drawn by one theme's own design only. */

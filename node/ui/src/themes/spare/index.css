@@ -1,0 +1,5 @@
+/* `spare` theme of @marblestudio/ui: the standard shadcn look, with palettes imported from
+   standard shadcn themes. Imported after `@marblestudio/ui/styles.css`. The app sets
+   `data-theme="spare"` on <html>, and optionally `data-palette` and the `dark` class. */
+
+@import "./palettes.css";
