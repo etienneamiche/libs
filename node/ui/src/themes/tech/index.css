@@ -1,0 +1,9 @@
+/* `tech` theme of @marblestudio/ui: technical tools, admin, dashboards (Chamfer UI).
+   Imported after `@marblestudio/ui/styles.css`. The app sets `data-theme="tech"` on <html>,
+   and optionally `data-palette` (aero, rally, acid, amber, braun or mono) and the `dark` class. */
+
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/space-grotesk";
+@import "./design.css";
+@import "./palettes.css";

@@ -1,0 +1,292 @@
+/* Palettes of the `tech` theme, from the Chamfer UI design system: each one sets the tech tokens
+   that design.css maps to the shadcn variables. The first palette is the default one. */
+
+/* Aero Blueprint, light */
+:root[data-theme="tech"],
+:root[data-theme="tech"][data-palette="aero"] {
+  --tech-bg: oklch(0.966 0.008 254);
+  --tech-surface: oklch(1 0 0);
+  --tech-surface-2: oklch(0.934 0.016 254);
+  --tech-grid: oklch(0.873 0.025 258);
+  --tech-border: oklch(0.706 0.047 256);
+  --tech-input: oklch(0.641 0.047 256);
+  --tech-border-strong: oklch(0.192 0.035 261);
+  --tech-ink: oklch(0.192 0.035 261);
+  --tech-ink-2: oklch(0.462 0.051 256);
+  --tech-accent: oklch(0.511 0.274 264);
+  --tech-accent-ink: oklch(1 0 0);
+  --tech-accent-2: oklch(0.585 0.134 240);
+  --tech-accent-soft: oklch(0.928 0.034 262);
+  --tech-alert: oklch(0.527 0.236 34);
+  --tech-alert-ink: oklch(1 0 0);
+  --tech-alert-soft: oklch(0.939 0.032 37);
+  --tech-success: oklch(0.556 0.14 154);
+  --tech-success-soft: oklch(0.962 0.043 157);
+  --tech-warning: oklch(0.622 0.151 57);
+  --tech-warning-soft: oklch(0.962 0.058 96);
+}
+
+/* Aero Blueprint, dark */
+:root[data-theme="tech"].dark,
+:root[data-theme="tech"][data-palette="aero"].dark {
+  --tech-bg: oklch(0.153 0.019 258);
+  --tech-surface: oklch(0.195 0.029 260);
+  --tech-surface-2: oklch(0.239 0.042 260);
+  --tech-grid: oklch(0.3 0.053 259);
+  --tech-border: oklch(0.376 0.064 257);
+  --tech-input: oklch(0.501 0.064 257);
+  --tech-border-strong: oklch(0.952 0.023 258);
+  --tech-ink: oklch(0.959 0.013 256);
+  --tech-ink-2: oklch(0.713 0.053 258);
+  --tech-accent: oklch(0.618 0.193 258);
+  --tech-accent-ink: oklch(0.153 0.019 258);
+  --tech-accent-2: oklch(0.797 0.134 212);
+  --tech-accent-soft: oklch(0.264 0.061 257);
+  --tech-alert: oklch(0.668 0.222 35);
+  --tech-alert-ink: oklch(0.153 0.019 258);
+  --tech-alert-soft: oklch(0.254 0.061 30);
+  --tech-success: oklch(0.696 0.149 162);
+  --tech-success-soft: oklch(0.272 0.046 169);
+  --tech-warning: oklch(0.769 0.165 70);
+  --tech-warning-soft: oklch(0.279 0.049 77);
+}
+
+/* Rally Group B, light */
+:root[data-theme="tech"][data-palette="rally"] {
+  --tech-bg: oklch(0.964 0.007 97);
+  --tech-surface: oklch(1 0 0);
+  --tech-surface-2: oklch(0.924 0.011 95);
+  --tech-grid: oklch(0.863 0.014 93);
+  --tech-border: oklch(0.689 0.016 94);
+  --tech-input: oklch(0.639 0.016 94);
+  --tech-border-strong: oklch(0.192 0.004 286);
+  --tech-ink: oklch(0.192 0.004 286);
+  --tech-ink-2: oklch(0.449 0.011 94);
+  --tech-accent: oklch(0.53 0.207 22);
+  --tech-accent-ink: oklch(1 0 0);
+  --tech-accent-2: oklch(0.666 0.157 58);
+  --tech-accent-soft: oklch(0.936 0.03 8);
+  --tech-alert: oklch(0.532 0.215 27);
+  --tech-alert-ink: oklch(1 0 0);
+  --tech-alert-soft: oklch(0.936 0.031 18);
+  --tech-success: oklch(0.527 0.137 150);
+  --tech-success-soft: oklch(0.962 0.043 157);
+  --tech-warning: oklch(0.555 0.146 49);
+  --tech-warning-soft: oklch(0.962 0.058 96);
+}
+
+/* Rally Group B, dark */
+:root[data-theme="tech"][data-palette="rally"].dark {
+  --tech-bg: oklch(0.179 0.004 286);
+  --tech-surface: oklch(0.21 0.006 286);
+  --tech-surface-2: oklch(0.254 0.009 286);
+  --tech-grid: oklch(0.296 0.013 286);
+  --tech-border: oklch(0.391 0.018 286);
+  --tech-input: oklch(0.506 0.018 286);
+  --tech-border-strong: oklch(0.966 0.005 106);
+  --tech-ink: oklch(0.969 0.004 106);
+  --tech-ink-2: oklch(0.712 0.013 286);
+  --tech-accent: oklch(0.639 0.225 27);
+  --tech-accent-ink: oklch(0.179 0.004 286);
+  --tech-accent-2: oklch(0.784 0.159 73);
+  --tech-accent-soft: oklch(0.25 0.065 20);
+  --tech-alert: oklch(0.684 0.232 29);
+  --tech-alert-ink: oklch(0.179 0.004 286);
+  --tech-alert-soft: oklch(0.262 0.075 26);
+  --tech-success: oklch(0.723 0.192 150);
+  --tech-success-soft: oklch(0.271 0.053 153);
+  --tech-warning: oklch(0.784 0.159 73);
+  --tech-warning-soft: oklch(0.293 0.053 76);
+}
+
+/* Acid Telemetry, light */
+:root[data-theme="tech"][data-palette="acid"] {
+  --tech-bg: oklch(0.973 0.007 124);
+  --tech-surface: oklch(1 0 0);
+  --tech-surface-2: oklch(0.936 0.017 125);
+  --tech-grid: oklch(0.87 0.027 128);
+  --tech-border: oklch(0.664 0.042 130);
+  --tech-input: oklch(0.644 0.042 130);
+  --tech-border-strong: oklch(0.175 0.013 145);
+  --tech-ink: oklch(0.175 0.013 145);
+  --tech-ink-2: oklch(0.44 0.034 134);
+  --tech-accent: oklch(0.528 0.142 130);
+  --tech-accent-ink: oklch(1 0 0);
+  --tech-accent-2: oklch(0.52 0.093 183);
+  --tech-accent-soft: oklch(0.95 0.055 122);
+  --tech-alert: oklch(0.524 0.225 24);
+  --tech-alert-ink: oklch(1 0 0);
+  --tech-alert-soft: oklch(0.934 0.035 5);
+  --tech-success: oklch(0.527 0.137 150);
+  --tech-success-soft: oklch(0.962 0.043 157);
+  --tech-warning: oklch(0.555 0.146 49);
+  --tech-warning-soft: oklch(0.962 0.058 96);
+}
+
+/* Acid Telemetry, dark */
+:root[data-theme="tech"][data-palette="acid"].dark {
+  --tech-bg: oklch(0.141 0.006 145);
+  --tech-surface: oklch(0.185 0.01 145);
+  --tech-surface-2: oklch(0.23 0.017 145);
+  --tech-grid: oklch(0.288 0.023 145);
+  --tech-border: oklch(0.38 0.032 145);
+  --tech-input: oklch(0.49 0.032 145);
+  --tech-border-strong: oklch(0.948 0.216 117);
+  --tech-ink: oklch(0.966 0.008 139);
+  --tech-ink-2: oklch(0.706 0.033 145);
+  --tech-accent: oklch(0.927 0.231 124);
+  --tech-accent-ink: oklch(0.141 0.006 145);
+  --tech-accent-2: oklch(0.868 0.16 178);
+  --tech-accent-soft: oklch(0.272 0.056 123);
+  --tech-alert: oklch(0.665 0.238 18);
+  --tech-alert-ink: oklch(0.141 0.006 145);
+  --tech-alert-soft: oklch(0.241 0.071 10);
+  --tech-success: oklch(0.813 0.192 156);
+  --tech-success-soft: oklch(0.271 0.05 160);
+  --tech-warning: oklch(0.827 0.171 81);
+  --tech-warning-soft: oklch(0.274 0.051 84);
+}
+
+/* Industrial Amber, light */
+:root[data-theme="tech"][data-palette="amber"] {
+  --tech-bg: oklch(0.959 0.013 87);
+  --tech-surface: oklch(0.994 0.007 89);
+  --tech-surface-2: oklch(0.917 0.023 87);
+  --tech-grid: oklch(0.848 0.029 85);
+  --tech-border: oklch(0.657 0.037 79);
+  --tech-input: oklch(0.637 0.037 79);
+  --tech-border-strong: oklch(0.209 0.012 67);
+  --tech-ink: oklch(0.209 0.012 67);
+  --tech-ink-2: oklch(0.449 0.026 74);
+  --tech-accent: oklch(0.54 0.156 49);
+  --tech-accent-ink: oklch(1 0 0);
+  --tech-accent-2: oklch(0.47 0.143 37);
+  --tech-accent-soft: oklch(0.948 0.036 67);
+  --tech-alert: oklch(0.532 0.215 27);
+  --tech-alert-ink: oklch(1 0 0);
+  --tech-alert-soft: oklch(0.936 0.031 18);
+  --tech-success: oklch(0.527 0.137 150);
+  --tech-success-soft: oklch(0.962 0.043 157);
+  --tech-warning: oklch(0.555 0.146 49);
+  --tech-warning-soft: oklch(0.962 0.058 96);
+}
+
+/* Industrial Amber, dark */
+:root[data-theme="tech"][data-palette="amber"].dark {
+  --tech-bg: oklch(0.165 0.005 67);
+  --tech-surface: oklch(0.203 0.008 67);
+  --tech-surface-2: oklch(0.246 0.011 73);
+  --tech-grid: oklch(0.298 0.016 67);
+  --tech-border: oklch(0.403 0.025 67);
+  --tech-input: oklch(0.503 0.025 67);
+  --tech-border-strong: oklch(0.812 0.17 76);
+  --tech-ink: oklch(0.955 0.017 76);
+  --tech-ink-2: oklch(0.722 0.033 70);
+  --tech-accent: oklch(0.772 0.174 65);
+  --tech-accent-ink: oklch(0.165 0.005 67);
+  --tech-accent-2: oklch(0.88 0.135 86);
+  --tech-accent-soft: oklch(0.271 0.052 72);
+  --tech-alert: oklch(0.665 0.229 35);
+  --tech-alert-ink: oklch(0.165 0.005 67);
+  --tech-alert-soft: oklch(0.254 0.069 40);
+  --tech-success: oklch(0.8 0.182 152);
+  --tech-success-soft: oklch(0.262 0.046 154);
+  --tech-warning: oklch(0.837 0.164 84);
+  --tech-warning-soft: oklch(0.286 0.051 85);
+}
+
+/* Braun Cobalt, light */
+:root[data-theme="tech"][data-palette="braun"] {
+  --tech-bg: oklch(0.937 0.005 95);
+  --tech-surface: oklch(0.973 0.005 95);
+  --tech-surface-2: oklch(0.903 0.008 99);
+  --tech-grid: oklch(0.843 0.011 107);
+  --tech-border: oklch(0.662 0.01 100);
+  --tech-input: oklch(0.617 0.01 100);
+  --tech-border-strong: oklch(0.213 0.004 264);
+  --tech-ink: oklch(0.213 0.004 264);
+  --tech-ink-2: oklch(0.461 0.007 275);
+  --tech-accent: oklch(0.454 0.217 262);
+  --tech-accent-ink: oklch(1 0 0);
+  --tech-accent-2: oklch(0.588 0.139 242);
+  --tech-accent-soft: oklch(0.932 0.032 256);
+  --tech-alert: oklch(0.532 0.215 27);
+  --tech-alert-ink: oklch(1 0 0);
+  --tech-alert-soft: oklch(0.936 0.031 18);
+  --tech-success: oklch(0.508 0.105 166);
+  --tech-success-soft: oklch(0.95 0.051 163);
+  --tech-warning: oklch(0.555 0.146 49);
+  --tech-warning-soft: oklch(0.962 0.058 96);
+}
+
+/* Braun Cobalt, dark */
+:root[data-theme="tech"][data-palette="braun"].dark {
+  --tech-bg: oklch(0.195 0.004 264);
+  --tech-surface: oklch(0.234 0.007 258);
+  --tech-surface-2: oklch(0.28 0.01 261);
+  --tech-grid: oklch(0.332 0.014 262);
+  --tech-border: oklch(0.434 0.02 263);
+  --tech-input: oklch(0.519 0.02 263);
+  --tech-border-strong: oklch(0.942 0.005 258);
+  --tech-ink: oklch(0.966 0.005 258);
+  --tech-ink-2: oklch(0.717 0.019 261);
+  --tech-accent: oklch(0.633 0.188 260);
+  --tech-accent-ink: oklch(0.195 0.004 264);
+  --tech-accent-2: oklch(0.714 0.143 255);
+  --tech-accent-soft: oklch(0.27 0.057 261);
+  --tech-alert: oklch(0.662 0.208 25);
+  --tech-alert-ink: oklch(0.195 0.004 264);
+  --tech-alert-soft: oklch(0.257 0.059 22);
+  --tech-success: oklch(0.696 0.149 162);
+  --tech-success-soft: oklch(0.264 0.039 170);
+  --tech-warning: oklch(0.769 0.165 70);
+  --tech-warning-soft: oklch(0.281 0.048 78);
+}
+
+/* Mono Tactical, light */
+:root[data-theme="tech"][data-palette="mono"] {
+  --tech-bg: oklch(0.96 0.005 106);
+  --tech-surface: oklch(1 0 0);
+  --tech-surface-2: oklch(0.923 0.008 107);
+  --tech-grid: oklch(0.858 0.011 107);
+  --tech-border: oklch(0.648 0.01 107);
+  --tech-input: oklch(0.638 0.01 107);
+  --tech-border-strong: oklch(0.159 0 0);
+  --tech-ink: oklch(0.159 0 0);
+  --tech-ink-2: oklch(0.437 0.006 107);
+  --tech-accent: oklch(0.191 0 0);
+  --tech-accent-ink: oklch(1 0 0);
+  --tech-accent-2: oklch(0.437 0.006 107);
+  --tech-accent-soft: oklch(0.92 0.008 107);
+  --tech-alert: oklch(0.533 0.217 32);
+  --tech-alert-ink: oklch(1 0 0);
+  --tech-alert-soft: oklch(0.935 0.033 32);
+  --tech-success: oklch(0.269 0 0);
+  --tech-success-soft: oklch(0.92 0.008 107);
+  --tech-warning: oklch(0.437 0.006 107);
+  --tech-warning-soft: oklch(0.92 0.008 107);
+}
+
+/* Mono Tactical, dark */
+:root[data-theme="tech"][data-palette="mono"].dark {
+  --tech-bg: oklch(0.145 0 0);
+  --tech-surface: oklch(0.191 0 0);
+  --tech-surface-2: oklch(0.239 0 0);
+  --tech-grid: oklch(0.281 0 0);
+  --tech-border: oklch(0.398 0 0);
+  --tech-input: oklch(0.498 0 0);
+  --tech-border-strong: oklch(0.97 0 0);
+  --tech-ink: oklch(0.97 0 0);
+  --tech-ink-2: oklch(0.715 0 0);
+  --tech-accent: oklch(0.922 0 0);
+  --tech-accent-ink: oklch(0.145 0 0);
+  --tech-accent-2: oklch(0.715 0 0);
+  --tech-accent-soft: oklch(0.269 0 0);
+  --tech-alert: oklch(0.676 0.246 32);
+  --tech-alert-ink: oklch(0.145 0 0);
+  --tech-alert-soft: oklch(0.241 0.073 34);
+  --tech-success: oklch(0.87 0 0);
+  --tech-success-soft: oklch(0.269 0 0);
+  --tech-warning: oklch(0.715 0 0);
+  --tech-warning-soft: oklch(0.269 0 0);
+}

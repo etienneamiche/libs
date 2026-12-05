@@ -1,78 +1,90 @@
-import { Badge, Button, toast } from '@marblestudio/ui';
-import type { ThemeMode } from '@marblestudio/ui/theme-tools';
-import { CopyIcon, DownloadIcon, MoonIcon, RotateCcwIcon } from 'lucide-react';
+import {
+  type AppearanceMode,
+  Button,
+  type PaletteName,
+  type ThemeName,
+  themeCatalog,
+  themeNames,
+} from '@marblestudio/ui';
 import { useTranslation } from 'react-i18next';
-import { downloadTheme, type ThemeName, themeNames } from './editor/themes';
+
+const modes: readonly AppearanceMode[] = ['light', 'dark', 'system'];
 
 type ToolbarProps = {
   theme: ThemeName;
   onThemeChange: (theme: ThemeName) => void;
-  mode: ThemeMode;
-  onModeChange: (mode: ThemeMode) => void;
-  /** The theme stylesheet, with its edits. */
-  css: string;
-  modified: boolean;
-  onReset: () => void;
+  palette: PaletteName;
+  onPaletteChange: (palette: PaletteName) => void;
+  mode: AppearanceMode;
+  onModeChange: (mode: AppearanceMode) => void;
 };
+
+/** A row of toggle buttons, one of them pressed. */
+function Choice<T extends string>({
+  legend,
+  values,
+  value,
+  label,
+  onChange,
+}: {
+  legend: string;
+  values: readonly T[];
+  value: T;
+  label: (value: T) => string;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <fieldset className="flex flex-wrap items-center gap-1">
+      <legend className="sr-only">{legend}</legend>
+      {values.map((item) => (
+        <Button
+          key={item}
+          size="sm"
+          variant={item === value ? 'default' : 'ghost'}
+          aria-pressed={item === value}
+          onClick={() => onChange(item)}
+        >
+          {label(item)}
+        </Button>
+      ))}
+    </fieldset>
+  );
+}
 
 export function Toolbar({
   theme,
   onThemeChange,
+  palette,
+  onPaletteChange,
   mode,
   onModeChange,
-  css,
-  modified,
-  onReset,
 }: ToolbarProps) {
   const { t } = useTranslation();
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(css);
-      toast.success(t('toolbar.copied', { theme }));
-    } catch {
-      toast.error(t('toolbar.copyFailed'));
-    }
-  };
 
   return (
-    <header className="flex flex-wrap items-center gap-3 border-b px-6 py-3">
+    <header className="top-0 z-10 md:sticky flex flex-wrap items-center gap-x-6 gap-y-2 border-b bg-background px-6 py-3">
       <h1 className="mr-auto font-semibold text-lg">{t('title')}</h1>
-      <fieldset className="flex items-center gap-1">
-        <legend className="sr-only">{t('toolbar.themes')}</legend>
-        {themeNames.map((name) => (
-          <Button
-            key={name}
-            size="sm"
-            variant={name === theme ? 'default' : 'outline'}
-            aria-pressed={name === theme}
-            onClick={() => onThemeChange(name)}
-          >
-            {name}
-          </Button>
-        ))}
-      </fieldset>
-      <Button
-        size="sm"
-        variant="outline"
-        aria-pressed={mode === 'dark'}
-        onClick={() => onModeChange(mode === 'dark' ? 'light' : 'dark')}
-      >
-        <MoonIcon aria-hidden="true" />
-        {t('toolbar.dark')}
-      </Button>
-      {modified && <Badge variant="outline">{t('toolbar.modified')}</Badge>}
-      <Button size="sm" variant="secondary" onClick={copy}>
-        <CopyIcon aria-hidden="true" />
-        {t('toolbar.copy')}
-      </Button>
-      <Button size="sm" variant="secondary" onClick={() => downloadTheme(theme, css)}>
-        <DownloadIcon aria-hidden="true" />
-        {t('toolbar.download')}
-      </Button>
-      <Button size="sm" variant="ghost" disabled={!modified} onClick={onReset}>
-        <RotateCcwIcon aria-hidden="true" />
-        {t('toolbar.reset')}
-      </Button>
+      <Choice
+        legend={t('toolbar.themes')}
+        values={themeNames}
+        value={theme}
+        label={(item) => t(`toolbar.theme.${item}`)}
+        onChange={onThemeChange}
+      />
+      <Choice<PaletteName>
+        legend={t('toolbar.palettes')}
+        values={themeCatalog[theme].palettes}
+        value={palette}
+        label={(item) => t(`toolbar.palette.${item}`)}
+        onChange={onPaletteChange}
+      />
+      <Choice
+        legend={t('toolbar.modes')}
+        values={modes}
+        value={mode}
+        label={(item) => t(`toolbar.mode.${item}`)}
+        onChange={onModeChange}
+      />
     </header>
   );
 }

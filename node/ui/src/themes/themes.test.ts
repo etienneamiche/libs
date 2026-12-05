@@ -1,10 +1,31 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { contrastRatio, minTextContrast, readThemeVariables, textPairs } from './themeTools.js';
+import { themeCatalog, themeNames } from './catalog.js';
+import {
+  contrastRatio,
+  edgePairs,
+  minEdgeContrast,
+  minTextContrast,
+  readVariables,
+  resolveVariables,
+  textPairs,
+} from './themeTools.js';
 
 const src = new URL('../', import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, src), 'utf8');
+
+/** The stylesheets of each theme, in the order its entry file imports them. */
+const sources: Record<string, string[]> = {
+  tech: ['themes/tech/design.css', 'themes/tech/palettes.css'],
+  app: ['themes/app.css'],
+  spare: ['themes/spare.css'],
+};
+
+/** Text pairs drawn by one theme's own design only. */
+const themeTextPairs: Record<string, [string, string][]> = {
+  tech: [['destructive', 'tech-alert-soft']],
+};
 
 /** Variables the base stylesheet maps to Tailwind colors: every theme must define them. */
 const expected = [
@@ -15,22 +36,40 @@ const expected = [
   ),
 ].sort();
 
-describe.each(['tech', 'app', 'spare'])('%s theme', (theme) => {
-  const css = read(`themes/${theme}.css`);
+/** What the browser sees for a theme, a palette (or none: the default) and a mode. */
+function resolved(css: string, theme: string, palette: string | undefined, dark: boolean) {
+  const root = `:root[data-theme="${theme}"]`;
+  const selectors = [root, ...(dark ? [`${root}.dark`] : [])];
+  if (palette !== undefined) {
+    selectors.push(`${root}[data-palette="${palette}"]`);
+    if (dark) selectors.push(`${root}[data-palette="${palette}"].dark`);
+  }
+  const merged = new Map<string, string>();
+  for (const selector of selectors) {
+    for (const [name, value] of readVariables(css, selector)) merged.set(name, value);
+  }
+  return resolveVariables(merged);
+}
 
-  describe.each([
-    ['light', [...expected, 'radius'].sort()],
-    ['dark', expected],
-  ] as const)('%s', (mode, names) => {
-    const vars = readThemeVariables(css, mode);
+describe.each(themeNames)('%s theme', (theme) => {
+  const css = (sources[theme] ?? []).map(read).join('\n');
+  const palettes = [undefined, ...themeCatalog[theme].palettes];
 
-    it('defines every expected variable', () => {
-      expect([...vars.keys()].sort()).toEqual(names);
-    });
+  const cases = palettes.flatMap((palette) =>
+    [false, true].map((dark) => ({
+      label: `${palette ?? '(default)'}${dark ? ', dark' : ''}`,
+      palette,
+      dark,
+    })),
+  );
 
-    it('uses oklch for every color', () => {
-      const colors = [...vars].filter(([name]) => name !== 'radius').map(([, value]) => value);
-      expect(colors.every((value) => value.startsWith('oklch('))).toBe(true);
+  describe.each(cases)('palette $label', ({ palette, dark }) => {
+    const vars = resolved(css, theme, palette, dark);
+
+    it('defines every expected variable in oklch', () => {
+      for (const name of expected) {
+        expect(vars.get(name), name).toMatch(/^oklch\(/);
+      }
     });
 
     it.each(textPairs)(`keeps %s on %s at ${minTextContrast}:1 or more`, (fg, bg) => {
@@ -38,5 +77,21 @@ describe.each(['tech', 'app', 'spare'])('%s theme', (theme) => {
         minTextContrast,
       );
     });
+
+    it.each(edgePairs)(`keeps %s on %s at ${minEdgeContrast}:1 or more`, (edge, bg) => {
+      expect(contrastRatio(vars.get(edge) ?? '', vars.get(bg) ?? '')).toBeGreaterThanOrEqual(
+        minEdgeContrast,
+      );
+    });
+
+    const ownPairs = themeTextPairs[theme] ?? [];
+    it.runIf(ownPairs.length > 0).each(ownPairs)(
+      `keeps its own %s on %s at ${minTextContrast}:1 or more`,
+      (fg, bg) => {
+        expect(contrastRatio(vars.get(fg) ?? '', vars.get(bg) ?? '')).toBeGreaterThanOrEqual(
+          minTextContrast,
+        );
+      },
+    );
   });
 });

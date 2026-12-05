@@ -1,13 +1,5 @@
-/* Theme helpers shared by the theme test and the playground: read, edit and check a theme
-   stylesheet, so both apply the same contrast rule. */
-
-/** Light variables live in `:root`, dark ones in `.dark`. */
-export type ThemeMode = 'light' | 'dark';
-
-const themeSelectors: Readonly<Record<ThemeMode, string>> = {
-  light: ':root',
-  dark: '.dark',
-};
+/* Helpers of the theme test: read the variables a stylesheet sets for a selector, resolve the
+   `var()` references between them, and measure the contrast of two oklch colors. */
 
 /** WCAG AA contrast for normal text. */
 export const minTextContrast = 4.5;
@@ -24,6 +16,7 @@ export const textPairs = [
   ['muted-foreground', 'card'],
   ['muted-foreground', 'popover'],
   ['primary', 'background'],
+  ['primary', 'card'],
   ['destructive', 'background'],
   ['destructive', 'card'],
   ['muted-foreground', 'accent'],
@@ -36,66 +29,51 @@ export const textPairs = [
   ['sidebar-accent-foreground', 'sidebar-accent'],
 ] as const;
 
-const declaration = /^(\s*--([a-z0-9-]+):\s*)([^;]+);/gm;
+/** WCAG AA contrast for the edge of a control (1.4.11, non-text contrast). */
+export const minEdgeContrast = 3;
 
-/** Start and end of the body of the first `<selector> { … }` block, or undefined without one. */
-function blockRange(css: string, selector: string): [number, number] | undefined {
-  const open = css.indexOf(`${selector} {`);
-  if (open === -1) return undefined;
-  const start = open + selector.length + 2;
-  return [start, css.indexOf('}', start)];
+/** Control edges and the backgrounds they sit on: each pair needs `minEdgeContrast`. */
+export const edgePairs = [
+  ['input', 'background'],
+  ['input', 'card'],
+] as const;
+
+/**
+ * Variables set by every rule whose selector list contains `selector`, in file order: a later
+ * rule overrides an earlier one, as in the browser.
+ */
+export function readVariables(css: string, selector: string): Map<string, string> {
+  const variables = new Map<string, string>();
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const rule of withoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selectors = (rule[1] ?? '').split(',').map((part) => part.trim());
+    if (!selectors.includes(selector)) continue;
+    for (const declaration of (rule[2] ?? '').matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)) {
+      variables.set(declaration[1] ?? '', (declaration[2] ?? '').trim());
+    }
+  }
+  return variables;
 }
 
-/** Variables declared for a mode, with their raw values, in file order. */
-export function readThemeVariables(css: string, mode: ThemeMode): Map<string, string> {
-  const range = blockRange(css, themeSelectors[mode]);
-  if (!range) return new Map();
-  const found = css.slice(...range).matchAll(declaration);
-  return new Map([...found].map((m) => [m[2] ?? '', (m[3] ?? '').trim()]));
+/** The variables with each `var(--name)` replaced by its value, when the map has one. */
+export function resolveVariables(variables: ReadonlyMap<string, string>): Map<string, string> {
+  const resolve = (value: string, depth: number): string =>
+    depth > 10
+      ? value
+      : value.replace(/var\(--([a-z0-9-]+)\)/g, (whole, name: string) => {
+          const next = variables.get(name);
+          return next === undefined ? whole : resolve(next, depth + 1);
+        });
+  return new Map([...variables].map(([name, value]) => [name, resolve(value, 0)]));
 }
 
-/** The stylesheet with the given values written for a mode; everything else is kept as is. */
-export function writeThemeVariables(
-  css: string,
-  mode: ThemeMode,
-  values: ReadonlyMap<string, string>,
-): string {
-  const range = blockRange(css, themeSelectors[mode]);
-  if (!range) return css;
-  const body = css
-    .slice(...range)
-    .replace(
-      declaration,
-      (whole, prefix: string, name: string) =>
-        `${prefix}${values.get(name) ?? whole.slice(prefix.length, -1)};`,
-    );
-  return css.slice(0, range[0]) + body + css.slice(range[1]);
-}
-
-/** An oklch color: lightness 0–1, chroma, hue in degrees, and the alpha as written (`10%`), if any. */
-export type Oklch = { l: number; c: number; h: number; alpha?: string };
-
-const oklchPattern = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+%?))?\)$/;
-
-export function parseOklch(value: string): Oklch | undefined {
-  const match = oklchPattern.exec(value.trim());
-  if (!match) return undefined;
-  const [l, c, h] = match.slice(1, 4).map(Number) as [number, number, number];
-  return match[4] === undefined ? { l, c, h } : { l, c, h, alpha: match[4] };
-}
-
-const round = (x: number, digits: number): number => Number(x.toFixed(digits));
-
-export function formatOklch({ l, c, h, alpha }: Oklch): string {
-  const color = `${round(l, 3)} ${round(c, 3)} ${round(h, 1)}`;
-  return alpha === undefined ? `oklch(${color})` : `oklch(${color} / ${alpha})`;
-}
+const oklchPattern = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/;
 
 /** WCAG relative luminance of an opaque oklch color, clipped to sRGB; undefined otherwise. */
 function relativeLuminance(value: string): number | undefined {
-  const color = parseOklch(value);
-  if (!color || color.alpha !== undefined) return undefined;
-  const { l, c, h } = color;
+  const match = oklchPattern.exec(value.trim());
+  if (!match) return undefined;
+  const [l, c, h] = match.slice(1, 4).map(Number) as [number, number, number];
   const a = c * Math.cos((h * Math.PI) / 180);
   const b = c * Math.sin((h * Math.PI) / 180);
   const lms = [

@@ -37,10 +37,14 @@ export type ButtonProps = React.ComponentProps<'button'> &
 export function Button({ className, variant, size, asChild = false, ...props }: ButtonProps) {
   const Comp = asChild ? Slot.Root : 'button';
   return (
+    // The data attributes come after the props: a Radix trigger rendered `asChild` passes its own
+    // `data-slot`, and the themes style buttons by these attributes.
     <Comp
-      data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
+      data-slot="button"
+      data-variant={variant ?? 'default'}
+      data-size={size ?? 'default'}
     />
   );
 }

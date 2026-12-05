@@ -55,7 +55,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
   return (
     <section aria-labelledby={id} className="grid gap-3">
-      <h2 id={id} className="font-semibold text-muted-foreground text-sm uppercase tracking-wide">
+      <h2
+        id={id}
+        className="border-primary border-l-4 pl-2 font-mono font-semibold text-muted-foreground text-sm uppercase tracking-wide"
+      >
         {title}
       </h2>
       <div className="flex flex-wrap items-start gap-3">{children}</div>

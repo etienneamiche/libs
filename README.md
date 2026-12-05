@@ -4,8 +4,8 @@ Bibliothèques communes de l'écosystème `services`, en monorepo. Chaque paquet
 
 | Dossier | Contenu |
 |---|---|
-| `node/ui` | `@marblestudio/ui` : thèmes, composants et outils de thème |
-| `node/playground` | Le *playground* de thèmes : tous les composants, et un éditeur de thème avec export |
+| `node/ui` | `@marblestudio/ui` : thèmes, palettes et composants |
+| `node/playground` | Le *playground* de thèmes : tous les composants, dans chaque thème, palette et mode |
 
 ## Node
 
@@ -26,6 +26,6 @@ cd node
 pnpm dev
 ```
 
-La page affiche tous les composants de `@marblestudio/ui` dans le thème choisi, en clair ou en sombre. Le panneau de droite règle chaque variable de couleur par ses composantes oklch, et montre en direct le contraste de chaque paire texte/fond. **Copier le CSS** ou **Télécharger** donne le fichier du thème complet : il remplace tel quel `node/ui/src/themes/<thème>.css`, et le projet qui utilise `libs` par lien le reçoit à son prochain build.
+La page affiche tous les composants de `@marblestudio/ui`. La barre du haut choisit le thème, sa palette et le mode (clair, sombre ou celui du système) : c'est là qu'on relit un design avant de le livrer.
 
 La publication sur npm arrive en phase 6, par la CI. D'ici là, un projet utilise `@marblestudio/ui` par un lien vers sa copie locale de `libs`.

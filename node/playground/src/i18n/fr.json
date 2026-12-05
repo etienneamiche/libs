@@ -2,36 +2,27 @@
   "title": "Playground de thèmes",
   "toolbar": {
     "themes": "Thème",
-    "dark": "Mode sombre",
-    "modified": "Modifié",
-    "copy": "Copier le CSS",
-    "download": "Télécharger",
-    "reset": "Réinitialiser",
-    "copied": "CSS du thème {{theme}} copié",
-    "copyFailed": "Copie impossible : utilisez Télécharger"
-  },
-  "editor": {
-    "title": "Variables du thème",
-    "light": "Clair",
-    "dark": "Sombre",
-    "radius": "Arrondi (rem)",
-    "lightness": "luminosité",
-    "chroma": "chroma",
-    "hue": "teinte",
-    "channel": "{{variable}} : {{channel}}",
-    "notOklch": "Valeur hors oklch, non modifiable ici"
-  },
-  "contrast": {
-    "title": "Contraste des textes",
-    "allPass": "Toutes les paires atteignent {{min, number}}:1",
-    "failures_one": "{{count}} paire sous {{min, number}}:1",
-    "failures_other": "{{count}} paires sous {{min, number}}:1",
-    "ratio": "{{value, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}}:1",
-    "sample": "Aa",
-    "pair": "{{fg}} sur {{bg}}",
-    "pass": "Suffisant",
-    "fail": "Insuffisant",
-    "unknown": "Non mesurable"
+    "palettes": "Palette",
+    "modes": "Mode",
+    "theme": {
+      "tech": "Tech",
+      "app": "App",
+      "spare": "Spare"
+    },
+    "palette": {
+      "aero": "Aero",
+      "rally": "Rally",
+      "acid": "Acid",
+      "amber": "Amber",
+      "braun": "Braun",
+      "mono": "Mono",
+      "default": "Défaut"
+    },
+    "mode": {
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système"
+    }
   },
   "gallery": {
     "buttons": "Boutons",
