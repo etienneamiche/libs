@@ -11,11 +11,11 @@ Dans la feuille principale de l'app, la base puis **un seul** thème, choisi à 
 @import "@marblestudio/ui/themes/tech.css";
 ```
 
-| Thème   | Design                                                                   | Palettes                                          |
-| ------- | ------------------------------------------------------------------------ | ------------------------------------------------- |
-| `tech`  | Chamfer UI : angles coupés à 45°, mono en majuscules, grille, sans ombre | `aero`, `rally`, `acid`, `amber`, `braun`, `mono` |
-| `app`   | Provisoire, en attendant son design                                      | `default`                                         |
-| `spare` | Provisoire, en attendant son design                                      | `default`                                         |
+| Thème   | Design                                                                                    | Palettes                                          |
+| ------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `tech`  | Chamfer UI : angles coupés à 45°, mono en majuscules, grille, sans ombre                  | `aero`, `rally`, `acid`, `amber`, `braun`, `mono` |
+| `app`   | Doux et éditorial : Geist, neutres zinc, pilules, grands arrondis, pied de carte encastré | `ink`, `indigo`, `emerald`, `amber`               |
+| `spare` | Provisoire, en attendant son design                                                       | `default`                                         |
 
 Un thème est un design complet : ses règles ciblent les `data-slot` et `data-variant` des composants, et il importe ses polices (Fontsource). Chaque palette existe en clair et en sombre. Un test vérifie, pour chacune, que les variables de shadcn sont toutes définies en oklch, que chaque paire texte/fond de `textPairs` garde un contraste d'au moins 4,5:1 et chaque bord de champ (`edgePairs`) 3:1.
 

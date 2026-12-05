@@ -1,0 +1,7 @@
+/* `app` theme of @marblestudio/ui: regular applications, soft and editorial.
+   Imported after `@marblestudio/ui/styles.css`. The app sets `data-theme="app"` on <html>,
+   and optionally `data-palette` (ink, indigo, emerald or amber) and the `dark` class. */
+
+@import "@fontsource-variable/geist";
+@import "./design.css";
+@import "./palettes.css";

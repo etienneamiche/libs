@@ -13,9 +13,12 @@
       "aero": "Aero",
       "rally": "Rally",
       "acid": "Acid",
-      "amber": "Amber",
+      "amber": "Ambre",
       "braun": "Braun",
       "mono": "Mono",
+      "ink": "Encre",
+      "indigo": "Indigo",
+      "emerald": "Émeraude",
       "default": "Défaut"
     },
     "mode": {
