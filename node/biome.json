@@ -7,11 +7,6 @@
     "clientKind": "git",
     "useIgnoreFile": true
   },
-  "css": {
-    "parser": {
-      "tailwindDirectives": true
-    }
-  },
   "overrides": [
     {
       "includes": ["ui/src/components/**"],
