@@ -57,7 +57,7 @@ public sealed class HostingTests
         response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
         body.ShouldNotContain("détail interne");
         body.ShouldNotContain("InvalidOperationException");
-        JsonElement.Parse(body).TryGetProperty("traceId", out _).ShouldBeTrue();
+        JsonElement.Parse(body).GetProperty("traceId").GetString().ShouldBe(TraceIdOf(response));
     }
 
     [Fact]
@@ -145,8 +145,39 @@ public sealed class HostingTests
 
         var response = await app.GetTestClient().GetAsync("/api/items/found", Token);
 
-        var traceId = response.Headers.GetValues(HostingApplicationExtensions.TraceIdHeader).Single();
-        traceId.ShouldMatch("^[0-9a-f]{32}$");
+        TraceIdOf(response).ShouldMatch("^[0-9a-f]{32}$");
+    }
+
+    [Fact]
+    public async Task ProblemDetails_CarriesTheSameTraceIdAsTheHeader()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().GetAsync($"/api/items/result/{ServiceErrorKind.NotFound}", Token);
+
+        (await ReadJsonAsync(response)).GetProperty("traceId").GetString().ShouldBe(TraceIdOf(response));
+    }
+
+    [Fact]
+    public async Task SuccessTypedAsAnInterface_ReturnsTheValue()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().GetAsync("/api/items/list", Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await ReadJsonAsync(response)).GetArrayLength().ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task OpenApi_DescribesEnumsByName()
+    {
+        await using var app = await TestApp.StartAsync("Local");
+
+        var response = await app.GetTestClient().GetAsync("/openapi/v1.json", Token);
+        var kind = (await ReadJsonAsync(response)).GetProperty("components").GetProperty("schemas").GetProperty(nameof(ServiceErrorKind));
+
+        kind.GetProperty("enum").EnumerateArray().Select(value => value.GetString()).ShouldContain(nameof(ServiceErrorKind.Conflict));
     }
 
     [Theory]
@@ -174,6 +205,18 @@ public sealed class HostingTests
 
         HostingBuilderExtensions.IsOtlpExportEnabled(configuration).ShouldBe(expected);
     }
+
+    [Theory]
+    [InlineData("/healthz", true)]
+    [InlineData("/ready", true)]
+    [InlineData("/healthz/details", true)]
+    [InlineData("/healthzz", false)]
+    [InlineData("/api/items", false)]
+    public void IsProbe_RecognizesOnlyTheProbes(string path, bool expected) =>
+        HostingApplicationExtensions.IsProbe(path).ShouldBe(expected);
+
+    private static string TraceIdOf(HttpResponseMessage response) =>
+        response.Headers.GetValues(HostingApplicationExtensions.TraceIdHeader).Single();
 
     private static void AddFailingCheck(Microsoft.AspNetCore.Builder.WebApplicationBuilder builder) =>
         builder.Services.AddHealthChecks().AddCheck("database", () => HealthCheckResult.Unhealthy("injoignable"));

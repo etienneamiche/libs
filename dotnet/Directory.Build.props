@@ -1,5 +1,5 @@
 <Project>
-  <!-- Règles communes des paquets .NET de libs (conventions du module dotnet du harness). Fichier protégé. -->
+  <!-- Shared rules of the libs .NET packages (conventions of the harness dotnet module). Protected file. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <LangVersion>latest</LangVersion>

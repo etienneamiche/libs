@@ -8,22 +8,24 @@ using Microsoft.Extensions.DependencyInjection;
 namespace MarbleStudio.Hosting.Validation;
 
 /// <summary>
-/// Valide chaque argument d'action qui a un validateur FluentValidation enregistré. En cas d'erreur, l'action
-/// ne s'exécute pas : la réponse est un <see cref="ValidationProblemDetails"/> (400), avec le détail par champ.
+/// Validates each action argument whose declared parameter type has a registered FluentValidation validator.
+/// On failure the action does not run: the response is a <see cref="ValidationProblemDetails"/> (400) with errors
+/// per field. Keys are the validator's property names, without the parameter name; collections are not validated
+/// item by item.
 /// </summary>
 internal sealed class FluentValidationFilter : IAsyncActionFilter
 {
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
         var services = context.HttpContext.RequestServices;
-        foreach (var argument in context.ActionArguments.Values)
+        foreach (var parameter in context.ActionDescriptor.Parameters)
         {
-            if (argument is null)
+            if (!context.ActionArguments.TryGetValue(parameter.Name, out var argument) || argument is null)
             {
                 continue;
             }
 
-            var validatorType = typeof(IValidator<>).MakeGenericType(argument.GetType());
+            var validatorType = typeof(IValidator<>).MakeGenericType(parameter.ParameterType);
             if (services.GetService(validatorType) is not IValidator validator)
             {
                 continue;
@@ -32,7 +34,7 @@ internal sealed class FluentValidationFilter : IAsyncActionFilter
             var result = await validator.ValidateAsync(new ValidationContext<object>(argument), context.HttpContext.RequestAborted);
             foreach (var failure in result.Errors)
             {
-                context.ModelState.AddModelError(failure.PropertyName, failure.ErrorMessage);
+                AddError(context, failure.PropertyName, failure.ErrorMessage);
             }
         }
 
@@ -45,5 +47,15 @@ internal sealed class FluentValidationFilter : IAsyncActionFilter
         var factory = services.GetRequiredService<ProblemDetailsFactory>();
         var problem = factory.CreateValidationProblemDetails(context.HttpContext, context.ModelState, StatusCodes.Status400BadRequest);
         context.Result = new ObjectResult(problem) { StatusCode = problem.Status };
+    }
+
+    private static void AddError(ActionExecutingContext context, string key, string message)
+    {
+        var alreadyThere = context.ModelState.TryGetValue(key, out var entry)
+            && entry.Errors.Any(error => error.ErrorMessage == message);
+        if (!alreadyThere)
+        {
+            context.ModelState.AddModelError(key, message);
+        }
     }
 }

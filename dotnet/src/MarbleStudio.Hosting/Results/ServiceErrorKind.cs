@@ -1,20 +1,20 @@
 namespace MarbleStudio.Hosting.Results;
 
-/// <summary>Les cas prévus qu'un service renvoie au lieu de lever une exception.</summary>
+/// <summary>The expected cases a service returns instead of throwing an exception.</summary>
 public enum ServiceErrorKind
 {
-    /// <summary>Introuvable (404).</summary>
+    /// <summary>Not found (404).</summary>
     NotFound,
 
-    /// <summary>Conflit avec l'état actuel, par exemple un doublon (409).</summary>
+    /// <summary>Conflict with the current state, such as a duplicate (409).</summary>
     Conflict,
 
-    /// <summary>Action interdite à l'utilisateur courant (403).</summary>
+    /// <summary>Action forbidden to the current user (403).</summary>
     Forbidden,
 
-    /// <summary>Entrée invalide, avec le détail par champ (400).</summary>
+    /// <summary>Invalid input, with errors per field (400).</summary>
     Invalid,
 
-    /// <summary>Règle métier non respectée (422).</summary>
+    /// <summary>Business rule not met (422).</summary>
     Rule,
 }

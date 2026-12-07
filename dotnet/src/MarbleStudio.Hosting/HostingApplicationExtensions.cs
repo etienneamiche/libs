@@ -2,39 +2,47 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Hosting;
 using Scalar.AspNetCore;
 
 namespace MarbleStudio.Hosting;
 
-/// <summary>Le socle d'un backend .NET de l'écosystème, côté pipeline HTTP.</summary>
+/// <summary>The foundation of an ecosystem .NET backend: HTTP pipeline.</summary>
 public static class HostingApplicationExtensions
 {
-    /// <summary>En-tête de réponse qui porte l'identifiant de trace W3C de la requête.</summary>
+    /// <summary>Response header carrying the W3C trace id of the request.</summary>
     public const string TraceIdHeader = "X-Trace-Id";
 
-    /// <summary>Sonde de vie : le processus répond.</summary>
+    /// <summary>Liveness probe: the process answers.</summary>
     public const string LivenessPath = "/healthz";
 
-    /// <summary>Sonde de disponibilité : l'app est prête à servir, dépendances comprises.</summary>
+    /// <summary>Readiness probe: the app is ready to serve, dependencies included.</summary>
     public const string ReadinessPath = "/ready";
 
     /// <summary>
-    /// Gestionnaire d'exceptions en Problem Details, identifiant de trace en réponse, sondes, OpenAPI et Scalar
-    /// en local (environnements Local et Development), puis les contrôleurs.
+    /// Exception handler with Problem Details, trace id on every response, routing, probes, OpenAPI and Scalar
+    /// in the Local and Development environments, then controllers. Authentication, when added, goes between
+    /// routing and the endpoints.
     /// </summary>
     public static WebApplication UseMarbleStudioDefaults(this WebApplication app)
     {
-        app.UseExceptionHandler();
-        app.UseStatusCodePages();
         app.Use((context, next) =>
         {
-            if (Activity.Current is { } activity)
+            // Set when the response starts: the exception handler clears headers set earlier.
+            context.Response.OnStarting(() =>
             {
-                context.Response.Headers[TraceIdHeader] = activity.TraceId.ToString();
-            }
+                if (CurrentTraceId(context) is { } traceId)
+                {
+                    context.Response.Headers[TraceIdHeader] = traceId;
+                }
+                return Task.CompletedTask;
+            });
             return next(context);
         });
+        app.UseExceptionHandler();
+        app.UseStatusCodePages();
+        app.UseRouting();
 
         app.MapHealthChecks(LivenessPath, new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
         app.MapHealthChecks(ReadinessPath).AllowAnonymous();
@@ -48,6 +56,10 @@ public static class HostingApplicationExtensions
         app.MapControllers();
         return app;
     }
+
+    /// <summary>The W3C trace id of the request (32 hex characters), the same in the header and in Problem Details.</summary>
+    internal static string? CurrentTraceId(HttpContext context) =>
+        (context.Features.Get<IHttpActivityFeature>()?.Activity ?? Activity.Current)?.TraceId.ToString();
 
     internal static bool IsProbe(PathString path) =>
         path.StartsWithSegments(LivenessPath) || path.StartsWithSegments(ReadinessPath);

@@ -13,12 +13,12 @@ using OpenTelemetry.Trace;
 
 namespace MarbleStudio.Hosting;
 
-/// <summary>Le socle d'un backend .NET de l'écosystème, côté services.</summary>
+/// <summary>The foundation of an ecosystem .NET backend: service registration.</summary>
 public static class HostingBuilderExtensions
 {
     /// <summary>
-    /// Branche les logs JSON, OpenTelemetry, Problem Details, les contrôleurs avec la validation FluentValidation,
-    /// les sondes et OpenAPI. À compléter par <see cref="HostingApplicationExtensions.UseMarbleStudioDefaults"/>.
+    /// Registers JSON logs, OpenTelemetry, Problem Details, controllers with FluentValidation, probes and OpenAPI.
+    /// Pair it with <see cref="HostingApplicationExtensions.UseMarbleStudioDefaults"/>.
     /// </summary>
     public static WebApplicationBuilder AddMarbleStudioDefaults(this WebApplicationBuilder builder, Action<MarbleStudioOptions>? configure = null)
     {
@@ -28,7 +28,8 @@ public static class HostingBuilderExtensions
         AddJsonLogs(builder);
         AddTelemetry(builder, options.ServiceName ?? builder.Environment.ApplicationName);
 
-        builder.Services.AddProblemDetails();
+        builder.Services.AddProblemDetails(problem => problem.CustomizeProblemDetails = context =>
+            context.ProblemDetails.Extensions["traceId"] = HostingApplicationExtensions.CurrentTraceId(context.HttpContext));
         builder.Services.AddHealthChecks();
         builder.Services.AddOpenApi();
 
@@ -39,11 +40,13 @@ public static class HostingBuilderExtensions
         builder.Services
             .AddControllers(mvc => mvc.Filters.Add<FluentValidationFilter>())
             .AddJsonOptions(json => json.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+        // OpenAPI reads the minimal API JSON options: without this, enums would be documented as integers.
+        builder.Services.ConfigureHttpJsonOptions(json => json.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
         return builder;
     }
 
-    /// <summary>Vrai si l'export OTLP est demandé (variable <c>OTEL_EXPORTER_OTLP_ENDPOINT</c>).</summary>
+    /// <summary>True when OTLP export is requested (<c>OTEL_EXPORTER_OTLP_ENDPOINT</c> variable).</summary>
     internal static bool IsOtlpExportEnabled(IConfiguration configuration) =>
         !string.IsNullOrWhiteSpace(configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]);
 

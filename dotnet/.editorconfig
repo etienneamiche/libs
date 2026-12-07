@@ -1,5 +1,5 @@
-# Mise en forme du code .NET de libs (dotnet format et IDE0055). Le dépôt est en LF (.gitattributes) :
-# sans cette règle, dotnet format attend les fins de ligne du système (CRLF sous Windows).
+# Formatting of the .NET code of libs (dotnet format and IDE0055). The repository uses LF (.gitattributes):
+# without this rule, dotnet format expects the system line endings (CRLF on Windows).
 [*.{cs,csproj,props,targets,slnx}]
 end_of_line = lf
 charset = utf-8

@@ -40,9 +40,19 @@ public sealed class ServiceResultTests
     {
         ServiceResult failure = ServiceError.Rule("Facture déjà payée");
 
-        ServiceResult.Success.IsSuccess.ShouldBeTrue();
+        ServiceResult.Success().IsSuccess.ShouldBeTrue();
         failure.IsSuccess.ShouldBeFalse();
         failure.Match(() => "ok", error => error.Title).ShouldBe("Facture déjà payée");
+    }
+
+    [Fact]
+    public void Success_AcceptsAValueTypedAsAnInterface()
+    {
+        IReadOnlyList<string> names = ["Lampe"];
+
+        ServiceResult<IReadOnlyList<string>> result = ServiceResult.Success(names);
+
+        result.Value.ShouldBeSameAs(names);
     }
 
     [Theory]
