@@ -64,6 +64,7 @@
   "claudeMdExcludes": ["**/services/CLAUDE.md", "**/services/AGENTS.md"],
   "enabledPlugins": {
     "ponytail@ponytail": true,
+    "csharp-lsp@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {

@@ -4,7 +4,7 @@ Bibliothèques communes de l'écosystème services : @marblestudio/ui, thèmes e
 
 ## Spécificités de ce projet
 
-- **Monorepo par écosystème** : `node/` est un espace de travail pnpm (`@marblestudio/ui`, et le *playground* `node/playground`, privé, lancé par `pnpm dev`). `dotnet/` et `python/` viendront en phase 6. Chaque paquet a sa version et son tag (`node-v1.2.0`…).
+- **Monorepo par écosystème** : `node/` est un espace de travail pnpm (`@marblestudio/ui`, et le *playground* `node/playground`, privé, lancé par `pnpm dev`). `dotnet/` accueille les paquets .NET dès la phase 6 (`MarbleStudio.Hosting`), vérifiés en fin de tour par le module `dotnet` du harness (`dotnet format` et build) ; `python/` est en réserve. Chaque paquet a sa version et son tag (`node-v1.2.0`…).
 - **Un paquet publié se charge sans bundler** : il se compile en `NodeNext`, ses imports relatifs portent l'extension `.js`, et `pnpm build` vérifie que le résultat se charge sous Node (`test:dist`).
 - **Les contrôles de fin de tour du module `react` visent `node/`** : Biome et `pnpm typecheck`. Les tests et le build n'en font pas partie : après une modification, lancer `pnpm test` et `pnpm build` dans `node/`. Le *playground* utilise le `dist/` de `ui` : `typecheck`, `test` et `dev` compilent donc `ui` d'abord (`pnpm build:ui`). `scripts/launch.ps1` lance le *playground*.
 - **Les fichiers de `ui/src/components/` gardent les noms de shadcn** (`dropdown-menu.tsx`), en kebab-case : `node/biome.json` l'autorise pour ce dossier seulement.

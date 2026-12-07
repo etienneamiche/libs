@@ -1,0 +1,29 @@
+{
+  "name": "dotnet",
+  "description": "Backend .NET : Controller → Service → Dal / Clients, database-first + DbUp",
+  "stopChecks": [
+    {
+      "name": "dotnet format",
+      "roots": ["backend", "dotnet"],
+      "files": "\\.(cs|csproj|props|slnx)$",
+      "command": "dotnet format {root} --verbosity quiet"
+    },
+    {
+      "name": "dotnet build",
+      "roots": ["backend", "dotnet"],
+      "files": "\\.(cs|csproj|props|slnx)$",
+      "command": "dotnet build {root} --no-restore --nologo --verbosity quiet"
+    },
+    {
+      "name": "migrations : numéros uniques",
+      "files": "^backend/db/migrations/.*\\.sql$",
+      "command": "$d = Get-ChildItem backend/db/migrations -Filter *.sql | Group-Object { $_.Name.Split('.')[0] } | Where-Object Count -gt 1; if ($d) { $d | ForEach-Object { \"numéro en double : $($_.Name)\" }; exit 1 }"
+    }
+  ],
+  "structural": [
+    "^backend/(global\\.json|Directory\\.Build\\.props|Directory\\.Packages\\.props)$",
+    "^backend/src/[^/]+\\.Api/Program\\.cs$",
+    "^backend/src/[^/]+\\.Migrations/",
+    "^scripts/db\\.ps1$"
+  ]
+}
