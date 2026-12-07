@@ -2,7 +2,7 @@
 
 ## Vue d'ensemble
 
-Les bibliothèques communes de l'écosystème `services`, en un seul dépôt public. Chaque écosystème a son dossier et son outillage : `node/` aujourd'hui, `dotnet/` et `python/` en phase 6. Les paquets se publient sur npm, nuget.org et PyPI par la CI, à partir de la phase 6 ; d'ici là, un projet les utilise par un lien vers sa copie locale de `libs`.
+Les bibliothèques communes de l'écosystème `services`, en un seul dépôt public. Chaque écosystème a son dossier et son outillage : `node/` aujourd'hui, `dotnet/` en phase 6, `python/` en réserve. Les paquets se publient sur npm et nuget.org par la CI, à partir de la phase 6 (PyPI avec le premier paquet Python) ; d'ici là, un projet les utilise par un lien vers sa copie locale de `libs`.
 
 ## Composants
 
@@ -17,7 +17,7 @@ Une app importe `@marblestudio/ui/styles.css`, puis **un seul** thème, fixé à
 
 | Choix | Pourquoi | Écarté |
 |---|---|---|
-| **Un monorepo par écosystème** (`node/`, puis `dotnet/` et `python/`), un tag par paquet | Chaque outillage reste natif (pnpm, dotnet, uv), et un paquet se publie sans attendre les autres | Un dépôt par paquet : trop de dépôts à tenir pour un seul mainteneur |
+| **Un monorepo par écosystème** (`node/`, puis `dotnet/`, et `python/` en réserve), un tag par paquet | Chaque outillage reste natif (pnpm, dotnet, uv), et un paquet se publie sans attendre les autres | Un dépôt par paquet : trop de dépôts à tenir pour un seul mainteneur |
 | **Espace de travail pnpm**, version figée par `packageManager` | pnpm installe vite et sans doublons, et respecte lui-même la version du projet | npm (lent, liens fantômes) ; corepack, que Node 25+ ne livre plus |
 | **Compilation `tsc` en `NodeNext`**, imports relatifs en `.js` | Le paquet publié se charge sous Node sans bundler, y compris dans les tests des apps ; `pnpm build` le vérifie | Vite en mode bibliothèque : un outil de plus, pour un paquet sans assets |
 | **CSS livré en source** (`styles.css`, `themes/*.css`) | Tailwind v4 compile dans l'app ; `@source "../dist"` lui fait générer les classes des composants | Un CSS précompilé : il figerait les classes et doublerait celles de l'app |
