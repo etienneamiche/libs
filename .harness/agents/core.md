@@ -14,6 +14,7 @@ La session principale (Opus) orchestre. Elle confie le travail aux subagents, ch
 | Relire un diff pendant le développement | `reviewer` | Haiku |
 | Écrire un message de commit (dans `/ship`, la session le rédige et `git-ops` l'applique tel quel), commiter, pousser, ouvrir une PR, gérer issues et labels | `git-ops` | Haiku |
 | Résumer l'architecture existante | `cartographer` | Haiku |
+| Appliquer les migrations SQL en local et régénérer le code EF | `db-ops` | Haiku |
 | Concevoir : spécification, architecture, roadmap | `architect` | Opus |
 | Revue avant fusion (complète, doc ou suivi), audit | `auditor` | Opus |
 
@@ -57,3 +58,4 @@ La session principale (Opus) orchestre. Elle confie le travail aux subagents, ch
 
 @conventions.md
 @../modules/react/conventions.md
+@../modules/dotnet/conventions.md
