@@ -1,0 +1,183 @@
+using System.Net;
+using System.Text.Json;
+using MarbleStudio.Hosting.Results;
+using MarbleStudio.Hosting.Tests.Fixtures;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Shouldly;
+
+namespace MarbleStudio.Hosting.Tests;
+
+public sealed class HostingTests
+{
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task Liveness_WhenADependencyFails_StillReturnsHealthy()
+    {
+        await using var app = await TestApp.StartAsync(configure: AddFailingCheck);
+
+        var response = await app.GetTestClient().GetAsync(HostingApplicationExtensions.LivenessPath, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.Content.ReadAsStringAsync(Token)).ShouldBe("Healthy");
+    }
+
+    [Fact]
+    public async Task Readiness_WhenADependencyFails_ReturnsServiceUnavailable()
+    {
+        await using var app = await TestApp.StartAsync(configure: AddFailingCheck);
+
+        var response = await app.GetTestClient().GetAsync(HostingApplicationExtensions.ReadinessPath, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+    }
+
+    [Fact]
+    public async Task Readiness_WhenAllIsWell_ReturnsHealthy()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().GetAsync(HostingApplicationExtensions.ReadinessPath, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task UnhandledException_ReturnsProblemDetailsWithoutInternalDetail()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().GetAsync("/api/items/boom", Token);
+        var body = await response.Content.ReadAsStringAsync(Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.InternalServerError);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
+        body.ShouldNotContain("détail interne");
+        body.ShouldNotContain("InvalidOperationException");
+        JsonElement.Parse(body).TryGetProperty("traceId", out _).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task UnknownRoute_ReturnsProblemDetails()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().GetAsync("/api/nothing", Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
+    }
+
+    [Fact]
+    public async Task InvalidRequest_ReturnsValidationProblemPerField()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().PostAsJsonAsync("/api/items", new { name = "", quantity = 0 }, Token);
+        var errors = (await ReadJsonAsync(response)).GetProperty("errors");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
+        errors.TryGetProperty("Name", out _).ShouldBeTrue();
+        errors.TryGetProperty("Quantity", out _).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task ValidRequest_ReachesTheAction()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().PostAsJsonAsync("/api/items", new { name = "Lampe", quantity = 2 }, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await ReadJsonAsync(response)).GetProperty("name").GetString().ShouldBe("Lampe");
+    }
+
+    [Theory]
+    [InlineData(ServiceErrorKind.NotFound, HttpStatusCode.NotFound)]
+    [InlineData(ServiceErrorKind.Conflict, HttpStatusCode.Conflict)]
+    [InlineData(ServiceErrorKind.Forbidden, HttpStatusCode.Forbidden)]
+    [InlineData(ServiceErrorKind.Rule, HttpStatusCode.UnprocessableEntity)]
+    public async Task ServiceError_ReturnsProblemDetailsWithItsStatus(ServiceErrorKind kind, HttpStatusCode expected)
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().GetAsync($"/api/items/result/{kind}", Token);
+        var problem = await ReadJsonAsync(response);
+
+        response.StatusCode.ShouldBe(expected);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
+        problem.GetProperty("title").GetString().ShouldBe("Cas prévu");
+        problem.GetProperty("detail").GetString().ShouldBe("Précision");
+    }
+
+    [Fact]
+    public async Task InvalidServiceError_ReturnsValidationProblemPerField()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().GetAsync($"/api/items/result/{ServiceErrorKind.Invalid}", Token);
+        var problem = await ReadJsonAsync(response);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        problem.GetProperty("title").GetString().ShouldBe("Entrée invalide");
+        problem.GetProperty("errors").GetProperty("Name")[0].GetString().ShouldBe("Le nom est requis.");
+    }
+
+    [Fact]
+    public async Task Success_ReturnsTheValueWithEnumsAsStrings()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().GetAsync("/api/items/found", Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await ReadJsonAsync(response)).GetProperty("kind").GetString().ShouldBe("Conflict");
+    }
+
+    [Fact]
+    public async Task Response_CarriesTheTraceId()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().GetAsync("/api/items/found", Token);
+
+        var traceId = response.Headers.GetValues(HostingApplicationExtensions.TraceIdHeader).Single();
+        traceId.ShouldMatch("^[0-9a-f]{32}$");
+    }
+
+    [Theory]
+    [InlineData("Local", HttpStatusCode.OK)]
+    [InlineData("Development", HttpStatusCode.OK)]
+    [InlineData("Production", HttpStatusCode.NotFound)]
+    public async Task OpenApiAndScalar_AreServedOnlyLocally(string environment, HttpStatusCode expected)
+    {
+        await using var app = await TestApp.StartAsync(environment);
+        var client = app.GetTestClient();
+
+        (await client.GetAsync("/openapi/v1.json", Token)).StatusCode.ShouldBe(expected);
+        (await client.GetAsync("/scalar/", Token)).StatusCode.ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData(" ", false)]
+    [InlineData("http://collector:4317", true)]
+    public void OtlpExport_IsEnabledOnlyWithAnEndpoint(string? endpoint, bool expected)
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["OTEL_EXPORTER_OTLP_ENDPOINT"] = endpoint })
+            .Build();
+
+        HostingBuilderExtensions.IsOtlpExportEnabled(configuration).ShouldBe(expected);
+    }
+
+    private static void AddFailingCheck(Microsoft.AspNetCore.Builder.WebApplicationBuilder builder) =>
+        builder.Services.AddHealthChecks().AddCheck("database", () => HealthCheckResult.Unhealthy("injoignable"));
+
+    private static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response) =>
+        JsonElement.Parse(await response.Content.ReadAsStringAsync(Token));
+}

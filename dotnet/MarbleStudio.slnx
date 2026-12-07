@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MarbleStudio.Hosting/MarbleStudio.Hosting.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MarbleStudio.Hosting.Tests/MarbleStudio.Hosting.Tests.csproj" />
+  </Folder>
+</Solution>
