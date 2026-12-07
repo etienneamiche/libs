@@ -2,7 +2,7 @@
 
 ## Vue d'ensemble
 
-Les bibliothèques communes de l'écosystème `services`, en un seul dépôt public. Chaque écosystème a son dossier et son outillage : `node/` aujourd'hui, `dotnet/` en phase 6, `python/` en réserve. Les paquets se publient sur npm et nuget.org par la CI, à partir de la phase 6 (PyPI avec le premier paquet Python) ; d'ici là, un projet les utilise par un lien vers sa copie locale de `libs`.
+Les bibliothèques communes de l'écosystème `services`, en un seul dépôt public. Chaque écosystème a son dossier et son outillage : `node/` et `dotnet/`, `python/` en réserve. Les paquets se publient sur npm et nuget.org par la CI, à partir de la phase 6 (PyPI avec le premier paquet Python) ; d'ici là, un projet les utilise par un lien vers sa copie locale de `libs`.
 
 ## Composants
 
@@ -10,6 +10,9 @@ Les bibliothèques communes de l'écosystème `services`, en un seul dépôt pub
 |---|---|---|
 | `@marblestudio/ui` | `node/ui` | Feuille de base Tailwind v4, thèmes `tech`, `app` et `spare` avec leurs palettes, catalogue des thèmes et hook `useAppearance`, composants shadcn/ui communs, bouton de signalement `FeedbackButton`, utilitaire `cn` |
 | `@marblestudio/playground` (privé) | `node/playground` | App Vite : la galerie des composants, dans chaque thème, palette et mode |
+| `MarbleStudio.Hosting` | `dotnet/src/MarbleStudio.Hosting` | Socle des backends .NET 11 : logs JSON, OpenTelemetry (export à la demande), Problem Details, identifiant de trace, filtre de validation FluentValidation, sondes `/healthz` et `/ready`, OpenAPI et Scalar en local, `ServiceResult` et sa traduction en réponse HTTP |
+
+Côté .NET, une app appelle `builder.AddMarbleStudioDefaults()` puis `app.UseMarbleStudioDefaults()` : la première enregistre les services, la seconde pose le pipeline HTTP (exceptions, en-tête `X-Trace-Id`, sondes, OpenAPI, contrôleurs). Le paquet est testé par une app en mémoire (`TestServer`) qui l'utilise comme une vraie app.
 
 Une app importe `@marblestudio/ui/styles.css`, puis **un seul** thème, fixé à sa création. `useAppearance` pose sur `<html>` le thème (`data-theme`), la palette (`data-palette`) et la classe `dark`, et retient le choix de l'utilisateur dans le navigateur. Les composants du paquet sont compilés dans `dist/`, et `styles.css` déclare ce dossier comme source de classes pour que Tailwind les génère dans l'app.
 
@@ -32,6 +35,10 @@ Une app importe `@marblestudio/ui/styles.css`, puis **un seul** thème, fixé à
 | **`FeedbackButton` indisponible par `aria-disabled`** tant que `feedback` n'existe pas, sa raison en description accessible et en infobulle qui s'ouvre aussi au clic | Un bouton `disabled` ne reçoit ni survol, ni focus, ni toucher : rien n'expliquerait pourquoi il est indisponible | Masquer le bouton, ce qui cacherait la fonction à venir |
 | **Animations par `tw-animate-css`**, importé par `styles.css` | Les composants shadcn s'en servent pour ouvrir et fermer dialogues, menus et infobulles ; c'est la bibliothèque que shadcn recommande pour Tailwind v4 | `tailwindcss-animate`, un plugin JavaScript que Tailwind v4 ne charge plus par défaut |
 | ***Playground* maison** (cadrage §11) : une page, la galerie des composants et une barre thème, palette, mode | Il montre les composants tels qu'une app les reçoit, avec le même `useAppearance` | Storybook : lourd pour une seule page de relecture |
+| **`MarbleStudio.Hosting` en deux appels**, `AddMarbleStudioDefaults` et `UseMarbleStudioDefaults` | ASP.NET Core sépare l'enregistrement des services et le pipeline HTTP : un seul appel ne peut pas poser les deux | Un `WebApplicationBuilder` maison, qui cacherait l'API standard |
+| **Validation par un filtre MVC** qui résout `IValidator<T>` pour chaque argument d'action | FluentValidation n'entretient plus son intégration automatique à ASP.NET Core ; le filtre garde les erreurs dans `ModelState`, donc dans le `ValidationProblemDetails` standard | `SharpGrip.FluentValidation.AutoValidation`, une dépendance tierce pour quelques lignes |
+| **`ServiceResult<T>` maison**, erreurs typées par `ServiceErrorKind` | Un cas prévu n'est pas une exception (conventions) ; le type est petit et ne dépend de rien | `ErrorOr`, `FluentResults` : plus larges que le besoin, et une dépendance de plus dans chaque app |
+| **Tests .NET** : xUnit v3 sur Microsoft.Testing.Platform, Shouldly, `TestServer` | Conventions du module `dotnet` ; xUnit v3 tourne sur Microsoft.Testing.Platform, que `dotnet test` n'emploie que s'il est déclaré dans `global.json` | Microsoft.NET.Test.Sdk et VSTest, l'ancien lanceur |
 | **Tests** : Vitest, Testing Library et jsdom, sur le comportement (rôles, noms accessibles) | Conventions du module `react` du harness | Les instantanés (snapshots), qui figent la structure |
 
 ## Données

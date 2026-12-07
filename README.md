@@ -6,6 +6,7 @@ Bibliothèques communes de l'écosystème `services`, en monorepo. Chaque paquet
 |---|---|
 | `node/ui` | `@marblestudio/ui` : thèmes, palettes et composants |
 | `node/playground` | Le *playground* de thèmes : tous les composants, dans chaque thème, palette et mode |
+| `dotnet/src/MarbleStudio.Hosting` | `MarbleStudio.Hosting` : le socle des backends .NET (logs, OpenTelemetry, erreurs, validation, sondes, OpenAPI, `ServiceResult`) |
 
 ## Node
 
@@ -19,6 +20,17 @@ pnpm lint; pnpm typecheck; pnpm test; pnpm build
 
 Le *playground* utilise `@marblestudio/ui` compilé : `typecheck`, `test` et `dev` compilent `ui` d'abord, même sur un clone neuf.
 
+## .NET
+
+Le SDK .NET 11 (version figée par `dotnet/global.json`).
+
+```powershell
+cd dotnet
+dotnet format MarbleStudio.slnx --verify-no-changes; dotnet build MarbleStudio.slnx; dotnet test --solution MarbleStudio.slnx
+```
+
+Les tests tournent sur Microsoft.Testing.Platform (`global.json`), d'où `--solution`. Le mode d'emploi du paquet est dans [son README](dotnet/src/MarbleStudio.Hosting/README.md).
+
 ## Playground
 
 ```powershell
@@ -28,4 +40,4 @@ pnpm dev
 
 La page affiche tous les composants de `@marblestudio/ui`. La barre du haut choisit le thème, sa palette et le mode (clair, sombre ou celui du système) : c'est là qu'on relit un design avant de le livrer.
 
-La publication sur npm arrive en phase 6, par la CI. D'ici là, un projet utilise `@marblestudio/ui` par un lien vers sa copie locale de `libs`.
+La publication sur npm et nuget.org arrive en phase 6, par la CI. D'ici là, un projet utilise ces paquets par un lien vers sa copie locale de `libs` (référence de projet côté .NET).
