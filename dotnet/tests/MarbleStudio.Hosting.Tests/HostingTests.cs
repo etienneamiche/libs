@@ -116,7 +116,9 @@ public sealed class HostingTests
     {
         await using var app = await TestApp.StartAsync();
 
-        var response = await app.GetTestClient().PostAsJsonAsync("/api/items/shapes", new Dictionary<string, object> { ["$type"] = "circle", ["name"] = "", ["radius"] = 2 }, Token);
+        // The discriminator must come first: raw JSON keeps the order explicit.
+        using var content = new StringContent("""{"$type":"circle","name":"","radius":2}""", System.Text.Encoding.UTF8, "application/json");
+        var response = await app.GetTestClient().PostAsync("/api/items/shapes", content, Token);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         (await ReadJsonAsync(response)).GetProperty("errors").TryGetProperty("Name", out _).ShouldBeTrue();
@@ -140,7 +142,9 @@ public sealed class HostingTests
         await using var app = await TestApp.StartAsync();
 
         app.Services.GetRequiredService<IOptionsMonitor<ConsoleLoggerOptions>>().CurrentValue.FormatterName.ShouldBe(ConsoleFormatterNames.Json);
-        app.Services.GetRequiredService<IOptionsMonitor<JsonConsoleFormatterOptions>>().CurrentValue.UseUtcTimestamp.ShouldBeTrue();
+        var json = app.Services.GetRequiredService<IOptionsMonitor<JsonConsoleFormatterOptions>>().CurrentValue;
+        json.UseUtcTimestamp.ShouldBeTrue();
+        json.TimestampFormat.ShouldBe("yyyy-MM-ddTHH:mm:ss.fffZ");
         app.Services.GetRequiredService<IOptions<LoggerFactoryOptions>>().Value.ActivityTrackingOptions
             .ShouldBe(ActivityTrackingOptions.TraceId | ActivityTrackingOptions.SpanId);
     }
