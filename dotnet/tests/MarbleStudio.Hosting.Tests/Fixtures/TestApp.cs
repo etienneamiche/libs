@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace MarbleStudio.Hosting.Tests.Fixtures;
 
-/// <summary>Une app minimale avec le socle, servie en mémoire. Ses contrôleurs et validateurs sont ceux de ce projet.</summary>
+/// <summary>A minimal app on the foundation, served in memory. Its controllers and validators are those of this project.</summary>
 internal static class TestApp
 {
     public static async Task<WebApplication> StartAsync(string environment = "Production", Action<WebApplicationBuilder>? configure = null)

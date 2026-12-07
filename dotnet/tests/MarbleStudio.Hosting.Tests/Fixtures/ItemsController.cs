@@ -1,6 +1,7 @@
 using MarbleStudio.Hosting.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace MarbleStudio.Hosting.Tests.Fixtures;
 
@@ -10,6 +11,16 @@ public sealed class ItemsController : ControllerBase
 {
     [HttpPost]
     public IActionResult Create(CreateItemRequest request) => Ok(request);
+
+    [HttpGet("pair")]
+    public IActionResult Pair([FromQuery] ItemQuery first, [FromQuery] ItemQuery second) => Ok(first.Quantity + second.Quantity);
+
+    [HttpPost("shapes")]
+    public IActionResult Shape(ShapeRequest shape) => Ok(shape.Name);
+
+    [HttpPost("optional")]
+    public IActionResult Optional([FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] CreateItemRequest? request) =>
+        Ok(request is null ? "none" : request.Name);
 
     [HttpGet("boom")]
     public IActionResult Boom() => throw new InvalidOperationException($"détail interne à ne jamais montrer ({HttpContext.TraceIdentifier})");

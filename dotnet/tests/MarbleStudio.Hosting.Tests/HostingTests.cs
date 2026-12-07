@@ -6,6 +6,9 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Console;
+using Microsoft.Extensions.Options;
 using Shouldly;
 
 namespace MarbleStudio.Hosting.Tests;
@@ -94,6 +97,52 @@ public sealed class HostingTests
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         (await ReadJsonAsync(response)).GetProperty("name").GetString().ShouldBe("Lampe");
+    }
+
+    [Fact]
+    public async Task TwoInvalidArgumentsOfTheSameType_ReportEachMessageOnce()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().GetAsync("/api/items/pair?quantity=0", Token);
+        var errors = (await ReadJsonAsync(response)).GetProperty("errors");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        errors.GetProperty("Quantity").GetArrayLength().ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task DerivedArgument_IsValidatedByTheDeclaredTypeValidator()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().PostAsJsonAsync("/api/items/shapes", new Dictionary<string, object> { ["$type"] = "circle", ["name"] = "", ["radius"] = 2 }, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await ReadJsonAsync(response)).GetProperty("errors").TryGetProperty("Name", out _).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task MissingOptionalArgument_IsNotValidated()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        using var content = new StringContent("", System.Text.Encoding.UTF8, "application/json");
+        var response = await app.GetTestClient().PostAsync("/api/items/optional", content, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.Content.ReadAsStringAsync(Token)).ShouldBe("none");
+    }
+
+    [Fact]
+    public async Task Logs_AreJsonWithUtcTimestampsAndTraceIds()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        app.Services.GetRequiredService<IOptionsMonitor<ConsoleLoggerOptions>>().CurrentValue.FormatterName.ShouldBe(ConsoleFormatterNames.Json);
+        app.Services.GetRequiredService<IOptionsMonitor<JsonConsoleFormatterOptions>>().CurrentValue.UseUtcTimestamp.ShouldBeTrue();
+        app.Services.GetRequiredService<IOptions<LoggerFactoryOptions>>().Value.ActivityTrackingOptions
+            .ShouldBe(ActivityTrackingOptions.TraceId | ActivityTrackingOptions.SpanId);
     }
 
     [Theory]
