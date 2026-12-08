@@ -13,7 +13,7 @@ permissions: {}
 
 jobs:
   package:
-    uses: etienneamiche/harness/.github/workflows/publish-libs.yml@v0.6.2
+    uses: etienneamiche/harness/.github/workflows/publish-libs.yml@v0.6.3
     permissions:
       contents: read
       id-token: write
