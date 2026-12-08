@@ -89,6 +89,42 @@ public sealed class HostingTests
     }
 
     [Fact]
+    public async Task ValidationProblem_CarriesTheSameTraceIdAsTheHeader()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().PostAsJsonAsync("/api/items", new { name = "", quantity = 0 }, Token);
+
+        (await ReadJsonAsync(response)).GetProperty("traceId").GetString().ShouldBe(TraceIdOf(response));
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 0)]
+    public async Task OnlyOneOfTwoArgumentsInvalid_ReturnsValidationProblem(int fromQuery, int fromBody)
+    {
+        await using var app = await TestApp.StartAsync();
+
+        // The first argument comes from the query ([AsParameters]), the second from the body.
+        var response = await app.GetTestClient().PostAsJsonAsync($"/api/items/pair?quantity={fromQuery}", new { quantity = fromBody }, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await ReadJsonAsync(response)).GetProperty("errors").GetProperty("Quantity").GetArrayLength().ShouldBe(1);
+    }
+
+    [Theory]
+    [InlineData("", HttpStatusCode.BadRequest)]
+    [InlineData("Lampe", HttpStatusCode.OK)]
+    public async Task ValidatedArgumentAfterUnvalidatedParameters_IsValidated(string name, HttpStatusCode expected)
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().PostAsJsonAsync("/api/items/after-context", new { name, quantity = 1 }, Token);
+
+        response.StatusCode.ShouldBe(expected);
+    }
+
+    [Fact]
     public async Task ValidRequest_ReachesTheHandler()
     {
         await using var app = await TestApp.StartAsync();
@@ -104,7 +140,7 @@ public sealed class HostingTests
     {
         await using var app = await TestApp.StartAsync();
 
-        // One from the query, one from the body: two arguments of the same type.
+        // Both arguments invalid, with the same message: it is reported once.
         var response = await app.GetTestClient().PostAsJsonAsync("/api/items/pair?quantity=0", new { quantity = 0 }, Token);
         var errors = (await ReadJsonAsync(response)).GetProperty("errors");
 

@@ -43,9 +43,16 @@ internal static class FluentValidationEndpointFilter
                 }
             }
 
-            return errors.Count == 0
-                ? await next(invocation)
-                : TypedResults.ValidationProblem(errors.ToDictionary(error => error.Key, error => error.Value.ToArray()));
+            if (errors.Count == 0)
+            {
+                return await next(invocation);
+            }
+
+            // Same path as ServiceError.ToProblem: written by the Problem Details service, trace id included.
+            return TypedResults.Problem(new HttpValidationProblemDetails(errors.ToDictionary(error => error.Key, error => error.Value.ToArray()))
+            {
+                Status = StatusCodes.Status400BadRequest,
+            });
         };
     }
 

@@ -10,7 +10,7 @@ var app = builder.Build();
 app.UseMarbleStudioDefaults();
 
 var api = app.MapGroup("/api").WithFluentValidation();
-api.MapGet("/invoices/{id:int}", GetInvoice.HandleAsync);
+api.MapGet("/invoices/{id:int}", GetInvoiceEndpoint.GetAsync);
 
 app.Run();
 ```
@@ -40,14 +40,16 @@ Limites de la validation : les clés d'erreur sont les noms de propriétés du v
 Un cas prévu (introuvable, conflit, interdit, invalide, règle métier) n'est pas une exception : le traitement renvoie un `ServiceResult<T>` (ou `ServiceResult` sans valeur), que la route traduit en `TypedResults` par `ToResult`.
 
 ```csharp
-public static async Task<ServiceResult<InvoiceResponse>> FindAsync(int id, AppDbContext db, CancellationToken cancellationToken)
+// Features/Invoices/GetInvoice/GetInvoiceHandler.cs : le traitement
+public static async Task<ServiceResult<InvoiceResponse>> HandleAsync(int id, AppDbContext db, CancellationToken cancellationToken)
 {
     var invoice = await db.Invoices.FindAsync([id], cancellationToken);
     return invoice is null ? ServiceError.NotFound("Facture introuvable") : new InvoiceResponse(invoice.Id, invoice.Total);
 }
 
-public static async Task<Results<Ok<InvoiceResponse>, ProblemHttpResult>> HandleAsync(int id, AppDbContext db, CancellationToken cancellationToken) =>
-    (await FindAsync(id, db, cancellationToken)).ToResult(TypedResults.Ok);
+// Features/Invoices/GetInvoice/GetInvoiceEndpoint.cs : la route, qui traduit le résultat
+public static async Task<Results<Ok<InvoiceResponse>, ProblemHttpResult>> GetAsync(int id, AppDbContext db, CancellationToken cancellationToken) =>
+    (await GetInvoiceHandler.HandleAsync(id, db, cancellationToken)).ToResult(TypedResults.Ok);
 ```
 
 Sans valeur : `result.ToResult(TypedResults.NoContent)`. `ServiceError.ToProblem()` donne la réponse d'un cas prévu seul.

@@ -15,6 +15,7 @@ internal static class ItemsEndpoints
 
         items.MapPost("", (CreateItemRequest request) => TypedResults.Ok(request));
         items.MapPost("pair", ([AsParameters] ItemQuery first, ItemQuery second) => TypedResults.Ok(first.Quantity + second.Quantity));
+        items.MapPost("after-context", (HttpContext context, CancellationToken cancellationToken, CreateItemRequest request) => TypedResults.Ok(request.Name));
         items.MapPost("shapes", (ShapeRequest shape) => TypedResults.Ok(shape.Name));
         items.MapPost("optional", (CreateItemRequest? request) => TypedResults.Ok(request is null ? "none" : request.Name));
         items.MapGet("boom", Boom);
