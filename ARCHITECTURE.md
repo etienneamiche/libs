@@ -10,9 +10,9 @@ Les bibliothèques communes de l'écosystème `services`, en un seul dépôt pub
 |---|---|---|
 | `@marblestudio/ui` | `node/ui` | Feuille de base Tailwind v4, thèmes `tech`, `app` et `spare` avec leurs palettes, catalogue des thèmes et hook `useAppearance`, composants shadcn/ui communs, bouton de signalement `FeedbackButton`, utilitaire `cn` |
 | `@marblestudio/playground` (privé) | `node/playground` | App Vite : la galerie des composants, dans chaque thème, palette et mode |
-| `MarbleStudio.Hosting` | `dotnet/src/MarbleStudio.Hosting` | Socle des backends .NET 11 : logs JSON, OpenTelemetry (export à la demande), Problem Details, identifiant de trace, filtre de validation FluentValidation, sondes `/healthz` et `/ready`, OpenAPI et Scalar en local, `ServiceResult` et sa traduction en réponse HTTP |
+| `MarbleStudio.Hosting` | `dotnet/src/MarbleStudio.Hosting` | Socle des backends .NET 11 : logs JSON, OpenTelemetry (export à la demande), Problem Details, identifiant de trace, validation FluentValidation des minimal APIs (filtre de route, `WithFluentValidation`), sondes `/healthz` et `/ready`, OpenAPI et Scalar en local, `ServiceResult` et sa traduction en `TypedResults` |
 
-Côté .NET, une app appelle `builder.AddMarbleStudioDefaults()` puis `app.UseMarbleStudioDefaults()` : la première enregistre les services, la seconde pose le pipeline HTTP (exceptions, en-tête `X-Trace-Id`, sondes, OpenAPI, contrôleurs). Le paquet est testé par une app en mémoire (`TestServer`) qui l'utilise comme une vraie app.
+Côté .NET, une app appelle `builder.AddMarbleStudioDefaults()` puis `app.UseMarbleStudioDefaults()` : la première enregistre les services, la seconde pose le pipeline HTTP (exceptions, en-tête `X-Trace-Id`, sondes, OpenAPI), avant les routes de l'app, qui se valident par `WithFluentValidation()` sur leur groupe. Le paquet est testé par une app en mémoire (`TestServer`) qui l'utilise comme une vraie app.
 
 Une app importe `@marblestudio/ui/styles.css`, puis **un seul** thème, fixé à sa création. `useAppearance` pose sur `<html>` le thème (`data-theme`), la palette (`data-palette`) et la classe `dark`, et retient le choix de l'utilisateur dans le navigateur. Les composants du paquet sont compilés dans `dist/`, et `styles.css` déclare ce dossier comme source de classes pour que Tailwind les génère dans l'app.
 

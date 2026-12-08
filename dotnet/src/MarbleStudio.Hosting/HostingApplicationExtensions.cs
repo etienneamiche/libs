@@ -22,8 +22,8 @@ public static class HostingApplicationExtensions
 
     /// <summary>
     /// Exception handler with Problem Details, trace id on every response, routing, probes, OpenAPI and Scalar
-    /// in the Local and Development environments, then controllers. Authentication, when added, goes between
-    /// routing and the endpoints.
+    /// in the Local and Development environments. The app maps its endpoints afterwards. Authentication, when
+    /// added, goes between routing and the endpoints.
     /// </summary>
     public static WebApplication UseMarbleStudioDefaults(this WebApplication app)
     {
@@ -53,7 +53,6 @@ public static class HostingApplicationExtensions
             app.MapScalarApiReference().AllowAnonymous();
         }
 
-        app.MapControllers();
         return app;
     }
 

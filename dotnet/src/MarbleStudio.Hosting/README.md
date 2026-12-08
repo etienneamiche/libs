@@ -1,6 +1,6 @@
 # MarbleStudio.Hosting
 
-Le socle des backends .NET 11 de l'écosystème `services`. Deux lignes dans `Program.cs` :
+Le socle des backends .NET 11 de l'écosystème `services`, écrits en minimal APIs. Deux lignes dans `Program.cs`, plus le groupe des routes de l'app :
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +8,10 @@ builder.AddMarbleStudioDefaults();
 
 var app = builder.Build();
 app.UseMarbleStudioDefaults();
+
+var api = app.MapGroup("/api").WithFluentValidation();
+api.MapGet("/invoices/{id:int}", GetInvoice.HandleAsync);
+
 app.Run();
 ```
 
@@ -19,10 +23,10 @@ app.Run();
 | OpenTelemetry | Traces et métriques ASP.NET Core et `HttpClient`, sondes exclues des traces. **Export désactivé par défaut** : il s'active quand `OTEL_EXPORTER_OTLP_ENDPOINT` est définie |
 | Erreurs | Problem Details (RFC 9457) pour les exceptions et les codes d'erreur sans corps, avec le `traceId`, jamais le détail de l'exception |
 | Corrélation | En-tête de réponse `X-Trace-Id` sur chaque réponse, erreurs 500 comprises : l'identifiant de trace W3C de la requête (32 caractères hexadécimaux), le même que le `traceId` des Problem Details |
-| Validation | Les validateurs FluentValidation de l'assembly de l'app sont enregistrés et appliqués à chaque argument d'action, selon le type déclaré du paramètre : une entrée invalide donne un 400 `ValidationProblemDetails`, détail par champ |
+| Validation | Les validateurs FluentValidation de l'assembly de l'app sont enregistrés. `WithFluentValidation()`, posé sur un groupe de routes (ou une route), les applique à chaque argument du *handler*, selon le type déclaré du paramètre : une entrée invalide donne un 400 `HttpValidationProblemDetails`, détail par champ, annoncé dans OpenAPI. Une route hors de ce groupe n'est pas validée |
 | Sondes | `/healthz` (le processus répond, sans vérifier les dépendances) et `/ready` (tous les *health checks* de l'app), anonymes |
 | OpenAPI | `/openapi/v1.json` et Scalar (`/scalar/`), seulement dans les environnements `Local` et `Development` |
-| Contrôleurs | `AddControllers`, énumérations sérialisées en chaînes, et décrites par leurs noms dans OpenAPI |
+| JSON | Énumérations sérialisées en chaînes, et décrites par leurs noms dans OpenAPI |
 
 Options : `builder.AddMarbleStudioDefaults(options => …)`.
 
@@ -33,19 +37,22 @@ Limites de la validation : les clés d'erreur sont les noms de propriétés du v
 
 ## `ServiceResult`
 
-Un cas prévu (introuvable, conflit, interdit, invalide, règle métier) n'est pas une exception : le service renvoie un `ServiceResult<T>` (ou `ServiceResult` sans valeur), que le contrôleur traduit en réponse.
+Un cas prévu (introuvable, conflit, interdit, invalide, règle métier) n'est pas une exception : le traitement renvoie un `ServiceResult<T>` (ou `ServiceResult` sans valeur), que la route traduit en `TypedResults` par `ToResult`.
 
 ```csharp
-public async Task<ServiceResult<InvoiceResponse>> GetAsync(int id, CancellationToken cancellationToken)
+public static async Task<ServiceResult<InvoiceResponse>> FindAsync(int id, AppDbContext db, CancellationToken cancellationToken)
 {
-    var invoice = await dal.FindAsync(id, cancellationToken);
-    return invoice is null ? ServiceError.NotFound("Facture introuvable") : invoice;
+    var invoice = await db.Invoices.FindAsync([id], cancellationToken);
+    return invoice is null ? ServiceError.NotFound("Facture introuvable") : new InvoiceResponse(invoice.Id, invoice.Total);
 }
 
-[HttpGet("{id:int}")]
-public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
-    (await invoices.GetAsync(id, cancellationToken)).ToActionResult(this, Ok);
+public static async Task<Results<Ok<InvoiceResponse>, ProblemHttpResult>> HandleAsync(int id, AppDbContext db, CancellationToken cancellationToken) =>
+    (await FindAsync(id, db, cancellationToken)).ToResult(TypedResults.Ok);
 ```
+
+Sans valeur : `result.ToResult(TypedResults.NoContent)`. `ServiceError.ToProblem()` donne la réponse d'un cas prévu seul.
+
+OpenAPI déduit le succès du type de retour (`Ok<InvoiceResponse>`), mais pas le statut d'un `ProblemHttpResult`, connu seulement à l'exécution : une route annonce ses cas prévus par `.ProducesProblem(StatusCodes.Status404NotFound)`.
 
 Quand la valeur est typée par une interface (`IReadOnlyList<T>`…), C# ne la convertit pas implicitement : `return ServiceResult.Success(items);`. Un service sans valeur renvoie `ServiceResult.Success()`.
 
