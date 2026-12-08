@@ -2,7 +2,7 @@
 
 ## Vue d'ensemble
 
-Les bibliothèques communes de l'écosystème `services`, en un seul dépôt public. Chaque écosystème a son dossier et son outillage : `node/` et `dotnet/`, `python/` en réserve. Les paquets se publient sur npm et nuget.org par la CI, à partir de la phase 6 (PyPI avec le premier paquet Python) ; d'ici là, un projet les utilise par un lien vers sa copie locale de `libs`.
+Les bibliothèques communes de l'écosystème `services`, en un seul dépôt public. Chaque écosystème a son dossier et son outillage : `node/` et `dotnet/`, `python/` en réserve. Les paquets se publient sur npm et nuget.org par la CI, à chaque tag `<paquet>-v<version>` (PyPI avec le premier paquet Python) ; tant que les registres ne font pas confiance au workflow de publication, un projet les utilise par un lien vers sa copie locale de `libs`.
 
 ## Composants
 
