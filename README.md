@@ -1,6 +1,6 @@
 # libs
 
-Bibliothèques communes de l'écosystème `services`, en monorepo. Chaque paquet a son propre tag (`node-v1.2.0`…) et sa propre version.
+Bibliothèques communes de l'écosystème `services`, en monorepo. Chaque paquet a sa propre version et son propre tag (`ui-v0.1.0`, `hosting-v0.1.0`).
 
 | Dossier | Contenu |
 |---|---|
@@ -40,4 +40,12 @@ pnpm dev
 
 La page affiche tous les composants de `@marblestudio/ui`. La barre du haut choisit le thème, sa palette et le mode (clair, sombre ou celui du système) : c'est là qu'on relit un design avant de le livrer.
 
-La publication sur npm et nuget.org arrive en phase 6, par la CI. D'ici là, un projet utilise ces paquets par un lien vers sa copie locale de `libs` (référence de projet côté .NET).
+## Publier un paquet
+
+Les paquets sont déclarés dans `release.json` : `ui` sur npm, `hosting` sur nuget.org.
+
+1. Monter la version dans le manifeste du paquet (`node/ui/package.json`, ou `<Version>` du `.csproj`), par une PR.
+2. Après sa fusion, poser sur `main` le tag `<paquet>-v<version>` (`ui-v0.2.0`) et le pousser.
+3. `.github/workflows/publish.yml` vérifie le paquet (lint, types, tests, build), refuse une version qui diffère du manifeste, puis le publie par *trusted publishing*, sans jeton stocké. Sur npm, la version attend l'approbation du mainteneur sur npmjs.com.
+
+Le workflow vient du harness : sa logique vit dans le workflow réutilisable `publish-libs.yml` du harness, épinglé sur la version installée. Tant que les registres ne font pas confiance à `publish.yml`, un projet utilise ces paquets par un lien vers sa copie locale de `libs` (référence de projet côté .NET).
