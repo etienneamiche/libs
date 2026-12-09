@@ -1,6 +1,6 @@
 namespace MarbleStudio.Hosting.Results;
 
-/// <summary>An expected case, turned into Problem Details by the controller.</summary>
+/// <summary>An expected case, turned into Problem Details by the endpoint (<see cref="ServiceResultExtensions.ToProblem"/>).</summary>
 /// <param name="Kind">The case, which gives the HTTP status code.</param>
 /// <param name="Title">Short message, readable by the user.</param>
 /// <param name="Detail">Optional detail, readable by the user.</param>

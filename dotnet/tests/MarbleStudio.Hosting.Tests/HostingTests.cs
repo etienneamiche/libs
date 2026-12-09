@@ -89,7 +89,43 @@ public sealed class HostingTests
     }
 
     [Fact]
-    public async Task ValidRequest_ReachesTheAction()
+    public async Task ValidationProblem_CarriesTheSameTraceIdAsTheHeader()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().PostAsJsonAsync("/api/items", new { name = "", quantity = 0 }, Token);
+
+        (await ReadJsonAsync(response)).GetProperty("traceId").GetString().ShouldBe(TraceIdOf(response));
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 0)]
+    public async Task OnlyOneOfTwoArgumentsInvalid_ReturnsValidationProblem(int fromQuery, int fromBody)
+    {
+        await using var app = await TestApp.StartAsync();
+
+        // The first argument comes from the query ([AsParameters]), the second from the body.
+        var response = await app.GetTestClient().PostAsJsonAsync($"/api/items/pair?quantity={fromQuery}", new { quantity = fromBody }, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await ReadJsonAsync(response)).GetProperty("errors").GetProperty("Quantity").GetArrayLength().ShouldBe(1);
+    }
+
+    [Theory]
+    [InlineData("", HttpStatusCode.BadRequest)]
+    [InlineData("Lampe", HttpStatusCode.OK)]
+    public async Task ValidatedArgumentAfterUnvalidatedParameters_IsValidated(string name, HttpStatusCode expected)
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().PostAsJsonAsync("/api/items/after-context", new { name, quantity = 1 }, Token);
+
+        response.StatusCode.ShouldBe(expected);
+    }
+
+    [Fact]
+    public async Task ValidRequest_ReachesTheHandler()
     {
         await using var app = await TestApp.StartAsync();
 
@@ -104,7 +140,8 @@ public sealed class HostingTests
     {
         await using var app = await TestApp.StartAsync();
 
-        var response = await app.GetTestClient().GetAsync("/api/items/pair?quantity=0", Token);
+        // Both arguments invalid, with the same message: it is reported once.
+        var response = await app.GetTestClient().PostAsJsonAsync("/api/items/pair?quantity=0", new { quantity = 0 }, Token);
         var errors = (await ReadJsonAsync(response)).GetProperty("errors");
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
@@ -133,7 +170,41 @@ public sealed class HostingTests
         var response = await app.GetTestClient().PostAsync("/api/items/optional", content, Token);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        (await response.Content.ReadAsStringAsync(Token)).ShouldBe("none");
+        (await ReadJsonAsync(response)).GetString().ShouldBe("none");
+    }
+
+    [Fact]
+    public async Task RouteOutsideAValidatedGroup_IsNotValidated()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().PostAsJsonAsync("/api/unvalidated", new { name = "", quantity = 0 }, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task OpenApi_DeclaresTheValidationProblemOnlyOnValidatedRoutes()
+    {
+        await using var app = await TestApp.StartAsync("Local");
+
+        var paths = (await ReadJsonAsync(await app.GetTestClient().GetAsync("/openapi/v1.json", Token))).GetProperty("paths");
+
+        paths.GetProperty("/api/items").GetProperty("post").GetProperty("responses").TryGetProperty("400", out _).ShouldBeTrue();
+        paths.GetProperty("/api/items/found").GetProperty("get").GetProperty("responses").TryGetProperty("400", out _).ShouldBeFalse();
+        paths.GetProperty("/api/unvalidated").GetProperty("post").GetProperty("responses").TryGetProperty("400", out _).ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(false, HttpStatusCode.NoContent)]
+    [InlineData(true, HttpStatusCode.UnprocessableEntity)]
+    public async Task ResultWithoutValue_ReturnsTheSuccessOrTheProblem(bool fail, HttpStatusCode expected)
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.GetTestClient().GetAsync($"/api/items/done/{fail}", Token);
+
+        response.StatusCode.ShouldBe(expected);
     }
 
     [Fact]

@@ -1,37 +1,43 @@
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace MarbleStudio.Hosting.Results;
 
-/// <summary>Turns a service result into an HTTP response, in a controller.</summary>
+/// <summary>Turns a service result into a minimal API response (<see cref="TypedResults"/>).</summary>
 public static class ServiceResultExtensions
 {
     /// <summary>The success response, or the Problem Details of the expected case.</summary>
-    public static IActionResult ToActionResult<T>(this ServiceResult<T> result, ControllerBase controller, Func<T, IActionResult> onSuccess) =>
-        result.Match(onSuccess, controller.ToProblem);
+    public static Results<TSuccess, ProblemHttpResult> ToResult<T, TSuccess>(this ServiceResult<T> result, Func<T, TSuccess> onSuccess)
+        where TSuccess : IResult
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        return result.Match<Results<TSuccess, ProblemHttpResult>>(value => onSuccess(value), error => error.ToProblem());
+    }
 
     /// <summary>The success response, or the Problem Details of the expected case.</summary>
-    public static IActionResult ToActionResult(this ServiceResult result, ControllerBase controller, Func<IActionResult> onSuccess) =>
-        result.Match(onSuccess, controller.ToProblem);
-
-    /// <summary>The Problem Details of an expected case: <see cref="ValidationProblemDetails"/> for invalid input.</summary>
-    public static IActionResult ToProblem(this ControllerBase controller, ServiceError error)
+    public static Results<TSuccess, ProblemHttpResult> ToResult<TSuccess>(this ServiceResult result, Func<TSuccess> onSuccess)
+        where TSuccess : IResult
     {
+        ArgumentNullException.ThrowIfNull(result);
+        return result.Match<Results<TSuccess, ProblemHttpResult>>(() => onSuccess(), error => error.ToProblem());
+    }
+
+    /// <summary>The Problem Details of an expected case: <see cref="HttpValidationProblemDetails"/> for invalid input.</summary>
+    public static ProblemHttpResult ToProblem(this ServiceError error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
         if (error.Kind == ServiceErrorKind.Invalid)
         {
-            var modelState = new ModelStateDictionary();
-            foreach (var (field, messages) in error.Errors)
+            var errors = error.Errors.ToDictionary(field => field.Key, field => field.Value.ToArray());
+            return TypedResults.Problem(new HttpValidationProblemDetails(errors)
             {
-                foreach (var message in messages)
-                {
-                    modelState.AddModelError(field, message);
-                }
-            }
-            return controller.ValidationProblem(detail: error.Detail, title: error.Title, modelStateDictionary: modelState);
+                Title = error.Title,
+                Detail = error.Detail,
+                Status = StatusCodes.Status400BadRequest,
+            });
         }
 
-        return controller.Problem(detail: error.Detail, statusCode: StatusCodeOf(error.Kind), title: error.Title);
+        return TypedResults.Problem(detail: error.Detail, statusCode: StatusCodeOf(error.Kind), title: error.Title);
     }
 
     /// <summary>The HTTP status code of an expected case.</summary>
