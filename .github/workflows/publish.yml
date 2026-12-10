@@ -1,6 +1,6 @@
 # Publie un paquet de ce dépôt à chaque tag <paquet>-v<version>.
-# Fichier géré par le harness. La vérification, l'empaquetage et la publication npm vivent dans le workflow
-# réutilisable du harness, épinglé sur sa version. Le push NuGet reste ici : nuget.org n'accepte que des
+# Fichier géré par le harness. La vérification, l'empaquetage et la publication npm et GHCR vivent dans le
+# workflow réutilisable du harness, épinglé sur sa version. Le push NuGet reste ici : nuget.org n'accepte que des
 # jetons émis par un workflow de ce dépôt. Les registres font confiance à ce fichier : ne pas le renommer.
 name: publish
 
@@ -13,10 +13,12 @@ permissions: {}
 
 jobs:
   package:
-    uses: etienneamiche/harness/.github/workflows/publish-libs.yml@v0.6.3
+    uses: etienneamiche/harness/.github/workflows/publish-libs.yml@v0.6.6
+    # Plafond du workflow réutilisable : chacun de ses jobs ne prend que le droit dont il a besoin.
     permissions:
       contents: read
       id-token: write
+      packages: write
 
   publish-nuget:
     name: NuGet, publication
