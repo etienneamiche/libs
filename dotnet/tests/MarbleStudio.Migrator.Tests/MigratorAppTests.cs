@@ -41,6 +41,7 @@ public sealed class MigratorAppTests
     [Theory]
     [InlineData("Host=127.0.0.1;Password=abc;def=ghi")]
     [InlineData("Host=127.0.0.1;Password=abc;Timeout=def-ghi")]
+    [InlineData("Host=127.0.0.1;Password=abc;defghi=")]
     public void Run_WhenTheConnectionStringIsMalformed_ReturnsInvalidInputWithoutQuotingIt(string connectionString)
     {
         using var folder = new ScriptFolder().With("0001.10.create-invoice.sql", "CREATE TABLE invoice (id int);");
@@ -61,7 +62,7 @@ public sealed class MigratorAppTests
     }
 
     [Fact]
-    public void Run_WhenItSucceedsOrFails_WritesOneJsonObjectPerLine()
+    public void Run_WhenSettingsAreMissing_WritesOneJsonObjectPerLine()
     {
         var output = new StringWriter();
 

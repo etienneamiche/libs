@@ -48,11 +48,9 @@ internal sealed record MigratorOptions(string ConnectionString, string ScriptsDi
             _ = new NpgsqlConnectionStringBuilder(connectionString);
             return true;
         }
-        catch (ArgumentException)
-        {
-            return false;
-        }
-        catch (FormatException)
+#pragma warning disable CA1031 // Whatever the parser throws (ArgumentException, FormatException, KeyNotFoundException...), the string is invalid.
+        catch (Exception)
+#pragma warning restore CA1031
         {
             return false;
         }

@@ -62,6 +62,12 @@ public sealed class PostgresMigrationTests : IDisposable
 
         code.ShouldBe(MigratorApp.MigrationFailed, output);
         output.ShouldContain("Migration failed on 0002.12.half-done.sql");
+        foreach (var line in output.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            using var json = System.Text.Json.JsonDocument.Parse(line);
+            json.RootElement.GetProperty("message").GetString()!.ShouldNotContain(" at ", customMessage: "no stack trace in the log");
+        }
+
         Scalar("SELECT count(*) FROM information_schema.tables WHERE table_name IN ('customer', 'purchase_order')").ShouldBe(0L);
         Journal().ShouldBe(["0001.10.create-invoice.sql"]);
     }
