@@ -1,6 +1,7 @@
 {
   "packages": {
     "ui": { "registry": "npm", "path": "node/ui" },
-    "hosting": { "registry": "nuget", "path": "dotnet/src/MarbleStudio.Hosting" }
+    "hosting": { "registry": "nuget", "path": "dotnet/src/MarbleStudio.Hosting" },
+    "migrator": { "registry": "ghcr", "path": "dotnet/src/MarbleStudio.Migrator", "image": "marblestudio-migrator" }
   }
 }
