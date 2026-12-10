@@ -22,7 +22,7 @@ La chaîne de connexion est lue comme Npgsql la lira avant toute connexion : une
 
 Codes de sortie : `0` base à jour, `1` migration échouée (connexion ou script), `2` configuration ou scripts invalides (dossier illisible compris).
 
-Le journal s'écrit sur la sortie standard, un objet JSON par ligne : `{"level": "info", "message": "..."}`. Une erreur s'y réduit à son message (sa première ligne), sans trace .NET.
+Le journal s'écrit sur la sortie standard, un objet JSON par ligne : `{"level": "info", "message": "..."}`. Une erreur s'y réduit à son message, sans trace .NET.
 
 ## Image d'une app
 
