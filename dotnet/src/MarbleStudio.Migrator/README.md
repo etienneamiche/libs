@@ -18,7 +18,11 @@ Exécutable de migration commun des apps de l'écosystème services. Il applique
 | `MIGRATOR_SCRIPTS` | Dossier des scripts. `/migrations` dans l'image. |
 | `MIGRATOR_ENSURE_DATABASE` | `true` crée la base si elle n'existe pas : pour la base locale seulement. `false` par défaut. |
 
-Codes de sortie : `0` base à jour, `1` migration échouée (connexion ou script), `2` configuration ou scripts invalides.
+La chaîne de connexion est lue comme Npgsql la lira avant toute connexion : une chaîne mal formée arrête tout, sans être citée.
+
+Codes de sortie : `0` base à jour, `1` migration échouée (connexion ou script), `2` configuration ou scripts invalides (dossier illisible compris).
+
+Le journal s'écrit sur la sortie standard, un objet JSON par ligne : `{"level": "info", "message": "..."}`. Une erreur s'y réduit à son message, sans trace .NET.
 
 ## Image d'une app
 

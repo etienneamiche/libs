@@ -4,6 +4,7 @@ namespace MarbleStudio.Migrator.Tests;
 
 public sealed class ScriptCatalogTests
 {
+    // With four-digit numbers, name order and number order agree: this checks the loaded list, not a reordering.
     [Fact]
     public void Load_WhenNamesFollowTheConvention_ReturnsScriptsInNumberOrder()
     {

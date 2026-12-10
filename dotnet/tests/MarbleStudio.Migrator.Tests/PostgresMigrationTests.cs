@@ -114,11 +114,12 @@ public sealed class PostgresMigrationTests : IDisposable
         return command.ExecuteScalar();
     }
 
+    // The journal name is a contract with every existing database: written out here, never read from the code.
     private List<string> Journal()
     {
         using var connection = new NpgsqlConnection(_connectionString);
         connection.Open();
-        using var command = new NpgsqlCommand($"SELECT scriptname FROM {MigratorApp.JournalSchema}.{MigratorApp.JournalTable} ORDER BY schemaversionsid", connection);
+        using var command = new NpgsqlCommand("SELECT scriptname FROM public.schema_versions ORDER BY schemaversionsid", connection);
         using var reader = command.ExecuteReader();
         var names = new List<string>();
         while (reader.Read())

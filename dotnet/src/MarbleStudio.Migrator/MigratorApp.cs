@@ -17,20 +17,20 @@ internal static class MigratorApp
     /// <summary>Runs the migration; never writes the connection string.</summary>
     public static int Run(Func<string, string?> environment, TextWriter output)
     {
+        var log = new TextWriterLog(output);
         var options = MigratorOptions.FromEnvironment(environment, out var optionErrors);
         if (options is null)
         {
-            return Fail(output, optionErrors);
+            return Fail(log, optionErrors);
         }
 
         var scripts = ScriptCatalog.Load(options.ScriptsDirectory, out var scriptErrors);
         if (scriptErrors.Count > 0)
         {
-            return Fail(output, scriptErrors);
+            return Fail(log, scriptErrors);
         }
 
-        output.WriteLine($"{scripts.Count} script(s) in {options.ScriptsDirectory}.");
-        var log = new TextWriterLog(output);
+        log.Write("info", $"{scripts.Count} script(s) in {options.ScriptsDirectory}.");
         try
         {
             if (options.EnsureDatabase)
@@ -52,7 +52,7 @@ internal static class MigratorApp
             var result = upgrader.PerformUpgrade();
             if (!result.Successful)
             {
-                output.WriteLine($"Migration failed on {result.ErrorScript?.Name ?? "an unknown script"}: {result.Error?.Message}");
+                log.Write("error", result.ErrorScript is null ? "Migration failed." : $"Migration failed on {result.ErrorScript.Name}.");
                 return MigrationFailed;
             }
         }
@@ -60,19 +60,19 @@ internal static class MigratorApp
         catch (Exception ex)
 #pragma warning restore CA1031
         {
-            output.WriteLine($"Migration failed: {ex.Message}");
+            log.Write("error", $"Migration failed: {ex.Message}");
             return MigrationFailed;
         }
 
-        output.WriteLine("Database up to date.");
+        log.Write("info", "Database up to date.");
         return Success;
     }
 
-    private static int Fail(TextWriter output, IEnumerable<string> errors)
+    private static int Fail(TextWriterLog log, IEnumerable<string> errors)
     {
         foreach (var error in errors)
         {
-            output.WriteLine($"error: {error}");
+            log.Write("error", error);
         }
 
         return InvalidInput;

@@ -1,3 +1,5 @@
+using Npgsql;
+
 namespace MarbleStudio.Migrator;
 
 /// <summary>Settings read from the environment.</summary>
@@ -16,6 +18,10 @@ internal sealed record MigratorOptions(string ConnectionString, string ScriptsDi
         {
             problems.Add($"{ConnectionStringVariable} is not set.");
         }
+        else if (!IsValidConnectionString(connectionString))
+        {
+            problems.Add($"{ConnectionStringVariable} is not a valid Npgsql connection string.");
+        }
 
         var scripts = get(ScriptsVariable);
         if (string.IsNullOrWhiteSpace(scripts))
@@ -32,5 +38,23 @@ internal sealed record MigratorOptions(string ConnectionString, string ScriptsDi
 
         errors = problems;
         return problems.Count == 0 ? new MigratorOptions(connectionString!, scripts!, ensure) : null;
+    }
+
+    /// <summary>Parses the string the way Npgsql will; the parser's message may quote the string, so it is dropped.</summary>
+    private static bool IsValidConnectionString(string connectionString)
+    {
+        try
+        {
+            _ = new NpgsqlConnectionStringBuilder(connectionString);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
     }
 }

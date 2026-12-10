@@ -27,7 +27,18 @@ internal static partial class ScriptCatalog
             return [];
         }
 
-        foreach (var path in Directory.EnumerateFiles(directory).Order(StringComparer.Ordinal))
+        string[] paths;
+        try
+        {
+            paths = Directory.GetFiles(directory);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            errors = [$"Scripts folder not readable: {directory} ({ex.GetType().Name})."];
+            return [];
+        }
+
+        foreach (var path in paths.Order(StringComparer.Ordinal))
         {
             var name = Path.GetFileName(path);
             if (!name.EndsWith(".sql", StringComparison.OrdinalIgnoreCase))
@@ -50,6 +61,11 @@ internal static partial class ScriptCatalog
             catch (DecoderFallbackException)
             {
                 problems.Add($"{name}: not valid UTF-8.");
+                continue;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                problems.Add($"{name}: not readable ({ex.GetType().Name}).");
                 continue;
             }
 
