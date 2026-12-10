@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/MarbleStudio.Hosting/MarbleStudio.Hosting.csproj" />
+    <Project Path="src/MarbleStudio.Migrator/MarbleStudio.Migrator.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/MarbleStudio.Hosting.Tests/MarbleStudio.Hosting.Tests.csproj" />
+    <Project Path="tests/MarbleStudio.Migrator.Tests/MarbleStudio.Migrator.Tests.csproj" />
   </Folder>
 </Solution>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Published as a container image (release.json, registry ghcr), not as a NuGet package. -->
+    <Version>0.1.0</Version>
+    <IsPackable>false</IsPackable>
+    <Description>Exécutable de migration commun des apps de l'écosystème services : applique les scripts SQL d'un dossier sur PostgreSQL (DbUp).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MarbleStudio.Migrator.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="dbup-postgresql" />
+  </ItemGroup>
+</Project>

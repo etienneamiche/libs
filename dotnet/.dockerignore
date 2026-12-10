@@ -1,0 +1,4 @@
+# Build context of the container images of dotnet/ (Dockerfile of MarbleStudio.Migrator).
+**/bin/
+**/obj/
+**/TestResults/
