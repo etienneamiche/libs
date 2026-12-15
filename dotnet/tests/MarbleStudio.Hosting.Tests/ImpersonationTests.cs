@@ -213,7 +213,8 @@ public sealed class ImpersonationTests
         {
             ShouldListenTo = source => source.Name == "Microsoft.AspNetCore",
             Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
-            ActivityStopped = activities.Enqueue,
+            // Kept at its start: the test host stops it after the response, maybe after the assertions.
+            ActivityStarted = activities.Enqueue,
         };
         ActivitySource.AddActivityListener(listener);
         await using var app = await StartLocalAsync(configure: builder => CaptureLogs(builder, logs));
