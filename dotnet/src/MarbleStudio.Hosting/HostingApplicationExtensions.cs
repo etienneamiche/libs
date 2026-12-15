@@ -25,8 +25,8 @@ public static class HostingApplicationExtensions
 
     /// <summary>
     /// Exception handler with Problem Details, trace id on every response, routing, probes, OpenAPI and Scalar
-    /// in the Local and Development environments, then authentication and authorization when the app turned
-    /// them on. The app maps its endpoints afterwards.
+    /// in the Local and Development environments, then authentication, impersonation and authorization when
+    /// the app turned them on. The app maps its endpoints afterwards.
     /// </summary>
     public static WebApplication UseMarbleStudioDefaults(this WebApplication app)
     {
@@ -49,6 +49,7 @@ public static class HostingApplicationExtensions
         if (app.Services.GetService<RolePermissions>() is not null)
         {
             app.UseAuthentication();
+            app.UseMiddleware<ImpersonationMiddleware>();
             app.UseAuthorization();
             // Read at startup, once the app has mapped its routes.
             app.Services.GetRequiredService<PermissionPolicyCheck.AppEndpoints>().Sources = ((IEndpointRouteBuilder)app).DataSources;

@@ -23,6 +23,12 @@ internal sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 
     public bool HasPermission(string permission) => Principal.HasClaim(UserPrincipal.PermissionClaim, permission);
 
+    public bool IsImpersonated => IsAuthenticated && Principal.HasClaim(claim => claim.Type == UserPrincipal.RealIdClaim);
+
+    public UserSummary RealUser => IsImpersonated
+        ? new UserSummary(Required(UserPrincipal.RealIdClaim), Required(UserPrincipal.RealNameClaim), Principal.FindFirstValue(UserPrincipal.RealEmailClaim))
+        : new UserSummary(Id, Name, Email);
+
     private string Required(string type) =>
         IsAuthenticated && Principal.FindFirstValue(type) is { } value
             ? value

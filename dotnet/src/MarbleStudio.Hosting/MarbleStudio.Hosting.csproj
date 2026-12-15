@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <PackageId>MarbleStudio.Hosting</PackageId>
-    <Version>0.3.0</Version>
-    <Description>Socle des backends .NET de l'écosystème services : logs JSON, OpenTelemetry, Problem Details, validation, sondes, OpenAPI, ServiceResult, authentification et permissions.</Description>
+    <Version>0.4.0</Version>
+    <Description>Socle des backends .NET de l'écosystème services : logs JSON, OpenTelemetry, Problem Details, validation, sondes, OpenAPI, ServiceResult, authentification, permissions et impersonation.</Description>
     <IsPackable>true</IsPackable>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>

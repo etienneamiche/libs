@@ -86,7 +86,7 @@ Le code vérifie des **permissions**, jamais des rôles. Les rôles viennent des
 
 OpenAPI annonce le 401 et le 403 des routes `RequirePermission`, et le 401 de `MapCurrentUser`. Pour les autres routes protégées par la règle par défaut, `ProducesAuthProblems()` sur leur groupe annonce le 401, que le client généré du front connaît alors.
 
-`ICurrentUser`, injecté dans un *handler*, est le seul accès à l'identité : `Id`, `Name` (l'identifiant à défaut), `Email`, `Roles`, `Permissions`, `HasPermission(…)`. Sur une route anonyme, `IsAuthenticated` vaut `false` et `Id` lève une exception. `MapCurrentUser()` répond `CurrentUserResponse` : l'identifiant, le nom, l'email, les rôles et les permissions, triés.
+`ICurrentUser`, injecté dans un *handler*, est le seul accès à l'identité : `Id`, `Name` (l'identifiant à défaut), `Email`, `Roles`, `Permissions`, `HasPermission(…)`, et pour l'impersonation `IsImpersonated` et `RealUser`. Sur une route anonyme, `IsAuthenticated` vaut `false` et `Id` lève une exception. `MapCurrentUser()` répond `CurrentUserResponse` : l'identifiant, le nom, l'email, les rôles et les permissions, triés, et `impersonatedBy`.
 
 Le mode se choisit dans la configuration, section `MarbleStudio:Auth` :
 
@@ -97,6 +97,7 @@ Le mode se choisit dans la configuration, section `MarbleStudio:Auth` :
 | `Authority`, `Audience` | `Oidc` : l'émetteur Authentik (https), dont le document de découverte donne les clés de signature, et l'identifiant du client |
 | `GroupsClaim` | `Oidc` : la *claim* des groupes, `groups` par défaut |
 | `LocalUser` | `Local` : `Id`, `Name`, `Email` et `Roles` (sans le préfixe) de l'utilisateur fictif |
+| `LocalDirectory` | `Local` : l'annuaire fictif de l'impersonation (voir plus bas) |
 
 | Mode | Identité |
 |---|---|
@@ -104,6 +105,37 @@ Le mode se choisit dans la configuration, section `MarbleStudio:Auth` :
 | `ForwardAuth` | En-têtes posés par Authentik via le middleware *forward-auth* de Traefik : `X-authentik-uid`, `-name` (ou `-username`), `-email`, `-groups` (séparés par `|`). **Ils ne sont fiables qu'à deux conditions** : une NetworkPolicy ne laisse que Traefik joindre l'app, **et** chaque route de Traefik vers l'app applique le middleware *forward-auth*, dont `authResponseHeaders` liste les cinq en-têtes lus (`uid`, `name`, `username`, `email`, `groups`) pour que leurs valeurs remplacent celles du client. Une route sans ce middleware (un *webhook* public, par exemple) laisserait un client se déclarer n'importe qui |
 | `Local` | L'utilisateur fictif de `LocalUser`, pour chaque requête. **Refusé hors de l'environnement `Local`** : l'app ne démarre pas |
 
-Une configuration manquante ou dangereuse arrête l'app au démarrage : mode absent, `Application` vide ou mal formée, `Authority` hors https ou `Audience` vide en `Oidc`, mode `Local` hors de l'environnement `Local`, `LocalUser:Id` vide en `Local`. La configuration est lue après la construction de l'app (`Build()`), puis validée au démarrage : l'hôte et les tests peuvent encore la surcharger.
+Une configuration manquante ou dangereuse arrête l'app au démarrage : mode absent, `Application` vide ou mal formée, `Authority` hors https ou `Audience` vide en `Oidc`, mode `Local` hors de l'environnement `Local`, `LocalUser:Id` vide en `Local`, `Id` vide ou répété dans `LocalDirectory` en `Local`. La configuration est lue après la construction de l'app (`Build()`), puis validée au démarrage : l'hôte et les tests peuvent encore la surcharger.
 
-En local, `appsettings.Local.json` choisit `Local` et décrit l'utilisateur ; changer ses rôles montre l'app telle qu'un autre profil la voit. L'impersonation (`X-Impersonate-User`) arrive avec la version suivante.
+En local, `appsettings.Local.json` choisit `Local` et décrit l'utilisateur ; changer ses rôles montre l'app telle qu'un autre profil la voit, et l'impersonation le fait sans redémarrer.
+
+## Impersonation
+
+Un utilisateur qui a la permission `Users.Impersonate` (`Impersonation.Permission`, à accorder à un rôle de la table) agit en tant qu'un autre en envoyant l'en-tête `X-Impersonate-User: <id>` (`Impersonation.Header`). Le front le fait pour « Naviguer en tant que… ».
+
+```csharp
+builder.AddMarbleStudioDefaults(options => options.UseAuthentication(roles => roles
+    .Role("admin", Permissions.InvoicesRead, Impersonation.Permission)
+    .Role("lecteur", Permissions.InvoicesRead)));
+
+// …
+api.MapCurrentUser();                                   // GET /api/me : l'utilisateur effectif, et le réel
+api.MapUserDirectory();                                 // GET /api/users?search=&limit= : les utilisateurs à choisir
+```
+
+- **L'utilisateur visé vient d'un annuaire** (`IUserDirectory`), qui donne ses rôles dans l'app : les permissions, les *policies* et `ICurrentUser` sont alors les siens, sur toute la requête. **Une impersonation ne donne jamais `Users.Impersonate`**, même à un utilisateur qui l'a.
+- `ICurrentUser.IsImpersonated` indique une impersonation, `ICurrentUser.RealUser` donne l'utilisateur connecté (le même que l'effectif sans impersonation). `MapCurrentUser()` le renvoie dans `impersonatedBy`, `null` sans impersonation : le front en tire son bandeau.
+- **Chaque requête impersonnée est journalisée** (`Information`) avec les deux identifiants, qui suivent aussi ses autres logs (portée `UserId` et `RealUserId`) et sa trace (`enduser.id`, `marblestudio.real_user.id`). Une tentative sans la permission est journalisée en `Warning`.
+- Réponses (Problem Details) : **403** sans la permission, **400** pour un utilisateur inconnu de l'annuaire, **501** sans annuaire. L'en-tête est ignoré sur une requête anonyme, et quand il désigne l'utilisateur connecté.
+- `MapUserDirectory()` cherche dans l'identifiant, le nom et l'email, sans tenir compte de la casse, et trie par nom ; `limit` va de 1 à 100 (20 par défaut). Elle exige `Users.Impersonate` : sans rôle qui l'accorde, l'app ne démarre pas.
+
+**L'annuaire** : en mode `Local`, celui de la configuration, `MarbleStudio:Auth:LocalDirectory`, une liste d'utilisateurs fictifs décrits comme `LocalUser` (`Id`, `Name`, `Email`, `Roles` sans le préfixe). Un `Id` vide ou répété arrête l'app au démarrage.
+
+```json
+"LocalDirectory": [
+  { "Id": "alice", "Name": "Alice Martin", "Roles": [ "lecteur" ] },
+  { "Id": "bob", "Name": "Bob Durand", "Email": "bob@example.test", "Roles": [ "admin" ] }
+]
+```
+
+Dans les autres modes, l'app enregistre son `IUserDirectory` (`builder.Services.AddSingleton<IUserDirectory, …>()`). L'annuaire d'Authentik viendra en phase 11 ; d'ici là, l'impersonation n'existe qu'en local.

@@ -43,6 +43,14 @@ internal sealed partial class AuthSettingsValidator(IHostEnvironment environment
                 {
                     errors.Add($"{AuthSettings.SectionName}:LocalUser:Id is required in Local mode.");
                 }
+                if (options.LocalDirectory.Any(user => string.IsNullOrWhiteSpace(user.Id)))
+                {
+                    errors.Add($"{AuthSettings.SectionName}:LocalDirectory: every user needs an Id.");
+                }
+                else if (options.LocalDirectory.GroupBy(user => user.Id, StringComparer.Ordinal).FirstOrDefault(ids => ids.Count() > 1) is { } twice)
+                {
+                    errors.Add($"{AuthSettings.SectionName}:LocalDirectory: the Id {twice.Key} is given twice.");
+                }
                 break;
         }
         return errors.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(errors);

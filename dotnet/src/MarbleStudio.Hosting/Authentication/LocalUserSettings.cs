@@ -1,6 +1,6 @@
 namespace MarbleStudio.Hosting.Authentication;
 
-/// <summary>The fictitious user of the Local mode. Its roles are given without the app prefix.</summary>
+/// <summary>A fictitious user of the Local mode: the signed-in one or one of the directory. Its roles are given without the app prefix.</summary>
 internal sealed class LocalUserSettings
 {
     public string? Id { get; set; }

@@ -53,5 +53,31 @@ public static class AuthorizationEndpointExtensions
             user.Name,
             user.Email,
             [.. user.Roles.Order(StringComparer.Ordinal)],
-            [.. user.Permissions.Order(StringComparer.Ordinal)]));
+            [.. user.Permissions.Order(StringComparer.Ordinal)],
+            user.IsImpersonated ? user.RealUser : null));
+
+    /// <summary>
+    /// Maps <c>GET <paramref name="pattern"/>?search=&amp;limit=</c>, the users of the directory an impersonation
+    /// can target, for « Naviguer en tant que… ». Requires <see cref="Impersonation.Permission"/>; answers 501
+    /// without a directory. <c>limit</c> goes from 1 to 100, 20 by default.
+    /// </summary>
+    public static RouteHandlerBuilder MapUserDirectory(this IEndpointRouteBuilder endpoints, string pattern = "/users") =>
+        endpoints.MapGet(pattern, SearchUsersAsync)
+            .WithName("SearchUsers")
+            .RequirePermission(Impersonation.Permission)
+            .ProducesProblems(StatusCodes.Status501NotImplemented);
+
+    private static async Task<Results<Ok<IReadOnlyList<UserSummary>>, ProblemHttpResult>> SearchUsersAsync(
+        HttpContext context,
+        string? search,
+        int? limit,
+        CancellationToken cancellationToken)
+    {
+        if (UserDirectoryResolver.Resolve(context) is not { } directory)
+        {
+            return TypedResults.Problem(detail: UserDirectoryResolver.Missing, statusCode: StatusCodes.Status501NotImplemented);
+        }
+        var users = await directory.SearchAsync(search, Math.Clamp(limit ?? 20, 1, 100), cancellationToken);
+        return TypedResults.Ok(users);
+    }
 }

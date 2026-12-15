@@ -25,4 +25,13 @@ public interface ICurrentUser
 
     /// <summary>True when one of the roles grants <paramref name="permission"/>.</summary>
     bool HasPermission(string permission);
+
+    /// <summary>
+    /// True when the signed-in user acts as another one (<see cref="Impersonation.Header"/>): the members above
+    /// then describe the effective user, <see cref="RealUser"/> the signed-in one.
+    /// </summary>
+    bool IsImpersonated { get; }
+
+    /// <summary>The signed-in user, the same as the effective one without impersonation. Throws when the request is anonymous.</summary>
+    UserSummary RealUser { get; }
 }
