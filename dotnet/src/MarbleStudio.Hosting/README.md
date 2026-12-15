@@ -66,4 +66,41 @@ Quand la valeur est typée par une interface (`IReadOnlyList<T>`…), C# ne la c
 | `Invalid` | 400, avec le détail par champ (`ServiceError.Invalid(title, errors)`) |
 | `Rule` | 422 |
 
-L'authentification et `ICurrentUser` arrivent avec l'étape OpenAPI et auth de la phase 6.
+## Authentification et permissions
+
+Une app sans `UseAuthentication` reste ouverte, comme avant. Avec lui, **chaque endpoint exige un utilisateur connecté**, sauf ceux qui déclarent `.AllowAnonymous()` : les sondes, OpenAPI et Scalar le font déjà.
+
+```csharp
+builder.AddMarbleStudioDefaults(options => options.UseAuthentication(roles => roles
+    .Role("admin", Permissions.InvoicesRead, Permissions.InvoicesWrite)
+    .Role("lecteur", Permissions.InvoicesRead)));
+
+// …
+var api = app.MapGroup("/api").WithFluentValidation();
+api.MapCurrentUser();                                   // GET /api/me, pour le front
+api.MapPost("/invoices", CreateInvoiceEndpoint.PostAsync).RequirePermission(Permissions.InvoicesWrite);
+```
+
+Le code vérifie des **permissions**, jamais des rôles. Les rôles viennent des groupes Authentik nommés `<Application>-<rôle>` (`factures-admin` donne le rôle `admin`) ; les autres groupes sont ignorés. La table ci-dessus donne les permissions de chaque rôle, et chaque permission qu'elle nomme reçoit sa *policy* : `RequirePermission` répond 403 (Problem Details) sans elle, et une permission absente de la table fait échouer la requête. Sans utilisateur, la réponse est un 401 (Problem Details).
+
+`ICurrentUser`, injecté dans un *handler*, est le seul accès à l'identité : `Id`, `Name` (l'identifiant à défaut), `Email`, `Roles`, `Permissions`, `HasPermission(…)`. Sur une route anonyme, `IsAuthenticated` vaut `false` et `Id` lève une exception. `MapCurrentUser()` répond `CurrentUserResponse` : l'identifiant, le nom, l'email, les rôles et les permissions, triés.
+
+Le mode se choisit dans la configuration, section `MarbleStudio:Auth` :
+
+| Clé | Rôle |
+|---|---|
+| `Mode` | `Oidc`, `ForwardAuth` ou `Local` |
+| `Application` | Préfixe des groupes Authentik de l'app |
+| `Authority`, `Audience` | `Oidc` : l'émetteur Authentik (https), dont le document de découverte donne les clés de signature, et l'identifiant du client |
+| `GroupsClaim` | `Oidc` : la *claim* des groupes, `groups` par défaut |
+| `LocalUser` | `Local` : `Id`, `Name`, `Email` et `Roles` (sans le préfixe) de l'utilisateur fictif |
+
+| Mode | Identité |
+|---|---|
+| `Oidc` | Jeton `Authorization: Bearer` émis par Authentik, vérifié par `JwtBearer` : signature, émetteur, audience, expiration. Claims `sub`, `name` (ou `preferred_username`), `email`, groupes |
+| `ForwardAuth` | En-têtes posés par Authentik via le middleware *forward-auth* de Traefik : `X-authentik-uid`, `-name` (ou `-username`), `-email`, `-groups` (séparés par `|`). **Ils ne sont fiables que si une NetworkPolicy ne laisse que Traefik joindre l'app** |
+| `Local` | L'utilisateur fictif de `LocalUser`, pour chaque requête. **Refusé hors de l'environnement `Local`** : l'app ne démarre pas |
+
+Une configuration manquante ou dangereuse (mode absent, `Application` vide, `Authority` hors https, mode `Local` hors de l'environnement `Local`) arrête l'app au démarrage. La configuration est lue à la première requête, après celle de l'hôte : les tests peuvent la surcharger.
+
+En local, `appsettings.Local.json` choisit `Local` et décrit l'utilisateur ; changer ses rôles montre l'app telle qu'un autre profil la voit. L'impersonation (`X-Impersonate-User`) arrive avec la version suivante.

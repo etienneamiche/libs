@@ -1,8 +1,10 @@
 using System.Diagnostics;
+using MarbleStudio.Hosting.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Scalar.AspNetCore;
 
@@ -22,8 +24,8 @@ public static class HostingApplicationExtensions
 
     /// <summary>
     /// Exception handler with Problem Details, trace id on every response, routing, probes, OpenAPI and Scalar
-    /// in the Local and Development environments. The app maps its endpoints afterwards. Authentication, when
-    /// added, goes between routing and the endpoints.
+    /// in the Local and Development environments, then authentication and authorization when the app turned
+    /// them on. The app maps its endpoints afterwards.
     /// </summary>
     public static WebApplication UseMarbleStudioDefaults(this WebApplication app)
     {
@@ -43,6 +45,11 @@ public static class HostingApplicationExtensions
         app.UseExceptionHandler();
         app.UseStatusCodePages();
         app.UseRouting();
+        if (app.Services.GetService<RolePermissions>() is not null)
+        {
+            app.UseAuthentication();
+            app.UseAuthorization();
+        }
 
         app.MapHealthChecks(LivenessPath, new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
         app.MapHealthChecks(ReadinessPath).AllowAnonymous();
