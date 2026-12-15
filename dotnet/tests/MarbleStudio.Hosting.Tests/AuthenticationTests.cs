@@ -156,16 +156,19 @@ public sealed class AuthenticationTests
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
-    [Fact]
-    public async Task OpenApi_DeclaresThe401And403OfAPermission()
+    [Theory]
+    [InlineData("/api/notes", true)]
+    [InlineData("/api/me", false)]
+    [InlineData("/api/profile", false)]
+    public async Task OpenApi_DeclaresThe401OfTheGroup_AndThe403OfAPermission(string path, bool forbidden)
     {
         await using var app = await StartAsync(ForwardAuthSettings(), "Development");
 
         var document = JsonElement.Parse(await app.GetTestClient().GetStringAsync("/openapi/v1.json", Token));
-        var responses = document.GetProperty("paths").GetProperty("/api/notes").GetProperty("get").GetProperty("responses");
+        var responses = document.GetProperty("paths").GetProperty(path).GetProperty("get").GetProperty("responses");
 
         responses.TryGetProperty("401", out _).ShouldBeTrue();
-        responses.TryGetProperty("403", out _).ShouldBeTrue();
+        responses.TryGetProperty("403", out _).ShouldBe(forbidden);
     }
 
     [Fact]

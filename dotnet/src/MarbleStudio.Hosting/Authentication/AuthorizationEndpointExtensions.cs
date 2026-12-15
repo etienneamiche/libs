@@ -19,17 +19,20 @@ public static class AuthorizationEndpointExtensions
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(permission);
         builder.RequireAuthorization(permission);
-        return builder.ProducesAuthProblems(StatusCodes.Status401Unauthorized, StatusCodes.Status403Forbidden);
+        return builder.ProducesProblems(StatusCodes.Status401Unauthorized, StatusCodes.Status403Forbidden);
     }
 
     /// <summary>
-    /// Declares in OpenAPI the 401 (and, with <paramref name="statusCodes"/>, other codes) answered as Problem
-    /// Details, for a group of routes protected by the fallback policy: <c>api.ProducesAuthProblems()</c>.
+    /// Declares in OpenAPI the 401 answered as Problem Details, for a group of routes protected by the
+    /// fallback policy: <c>api.ProducesAuthProblems()</c>.
     /// </summary>
-    public static TBuilder ProducesAuthProblems<TBuilder>(this TBuilder builder, params int[] statusCodes)
+    public static TBuilder ProducesAuthProblems<TBuilder>(this TBuilder builder)
+        where TBuilder : IEndpointConventionBuilder =>
+        builder.ProducesProblems(StatusCodes.Status401Unauthorized);
+
+    private static TBuilder ProducesProblems<TBuilder>(this TBuilder builder, params int[] codes)
         where TBuilder : IEndpointConventionBuilder
     {
-        int[] codes = statusCodes.Length > 0 ? statusCodes : [StatusCodes.Status401Unauthorized];
         builder.Add(endpoint =>
         {
             foreach (var code in codes)
