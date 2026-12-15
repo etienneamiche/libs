@@ -22,5 +22,8 @@ internal sealed class AuthSettings
     /// <summary>Local: the fictitious user.</summary>
     public LocalUserSettings LocalUser { get; set; } = new();
 
+    /// <summary>Local: the fictitious directory, the users an impersonation can target.</summary>
+    public IList<LocalUserSettings> LocalDirectory { get; set; } = [];
+
     public string GroupPrefix => $"{Application}-";
 }

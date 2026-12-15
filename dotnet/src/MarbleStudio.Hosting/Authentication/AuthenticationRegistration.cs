@@ -22,6 +22,7 @@ internal static class AuthenticationRegistration
         services.AddOptions<AuthSettings>().BindConfiguration(AuthSettings.SectionName).ValidateOnStart();
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddSingleton<LocalUserDirectory>();
         services.AddSingleton<PermissionPolicyCheck.AppEndpoints>();
         services.AddHostedService<PermissionPolicyCheck>();
 
