@@ -160,7 +160,7 @@ public sealed class AuthenticationTests
     [InlineData("/api/notes", true)]
     [InlineData("/api/me", false)]
     [InlineData("/api/profile", false)]
-    public async Task OpenApi_DeclaresThe401OfTheGroup_AndThe403OfAPermission(string path, bool forbidden)
+    public async Task OpenApi_DeclaresThe401OfProtectedRoutes_AndThe403OfAPermission(string path, bool forbidden)
     {
         await using var app = await StartAsync(ForwardAuthSettings(), "Development");
 
