@@ -22,6 +22,8 @@ internal static class AuthenticationRegistration
         services.AddOptions<AuthSettings>().BindConfiguration(AuthSettings.SectionName).ValidateOnStart();
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddSingleton<PermissionPolicyCheck.AppEndpoints>();
+        services.AddHostedService<PermissionPolicyCheck>();
 
         // The configuration is read at the first request, not here: tests and hosts may still override it.
         services.AddAuthentication(SchemeName)

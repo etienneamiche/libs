@@ -14,7 +14,8 @@ internal static class TestApp
         string environment = "Production",
         Action<WebApplicationBuilder>? configure = null,
         Action<MarbleStudioOptions>? options = null,
-        IDictionary<string, string?>? settings = null)
+        IDictionary<string, string?>? settings = null,
+        Action<WebApplication>? map = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -34,6 +35,7 @@ internal static class TestApp
         {
             app.MapSecured();
         }
+        map?.Invoke(app);
         await app.StartAsync(TestContext.Current.CancellationToken);
         return app;
     }

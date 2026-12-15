@@ -131,20 +131,71 @@ public sealed class AuthenticationTests
         var response = await BearerClient(app, token).GetAsync("/api/me", Token);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
+    }
+
+    [Fact]
+    public async Task Oidc_WithAValidTokenWithoutSubject_Gives401()
+    {
+        await using var app = await StartOidcAsync();
+
+        var response = await BearerClient(app, CreateToken(DateTime.UtcNow.AddMinutes(5), subject: null)).GetAsync("/api/me", Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
     [Theory]
-    [InlineData(null, "notes", "Mode is required")]
-    [InlineData("ForwardAuth", null, "Application is required")]
-    [InlineData("Oidc", "notes", "Authority must be an https URL")]
-    public async Task MissingOrUnsafeSettings_RefuseToStart(string? mode, string? application, string expected)
+    [InlineData("/ready")]
+    [InlineData("/openapi/v1.json")]
+    public async Task ProbesAndOpenApi_StayAnonymous_WhenAuthenticationIsOn(string path)
+    {
+        await using var app = await StartAsync(ForwardAuthSettings(), "Development");
+
+        var response = await app.GetTestClient().GetAsync(path, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task OpenApi_DeclaresThe401And403OfAPermission()
+    {
+        await using var app = await StartAsync(ForwardAuthSettings(), "Development");
+
+        var document = JsonElement.Parse(await app.GetTestClient().GetStringAsync("/openapi/v1.json", Token));
+        var responses = document.GetProperty("paths").GetProperty("/api/notes").GetProperty("get").GetProperty("responses");
+
+        responses.TryGetProperty("401", out _).ShouldBeTrue();
+        responses.TryGetProperty("403", out _).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task APermissionGrantedByNoRole_RefusesToStart()
+    {
+        var failure = await Should.ThrowAsync<InvalidOperationException>(() => TestApp.StartAsync(
+            "Production",
+            configure: null,
+            Roles,
+            ForwardAuthSettings(),
+            map: app => app.MapGet("/api/typo", () => "x").RequirePermission("Notes.Raed")));
+
+        failure.Message.ShouldContain("Notes.Raed");
+    }
+
+    [Theory]
+    [InlineData(null, "notes", "http://auth.test/", Audience, "Mode is required")]
+    [InlineData("ForwardAuth", null, null, null, "Application is required")]
+    [InlineData("ForwardAuth", "Notes", null, null, "Application must be lowercase")]
+    [InlineData("Oidc", "notes", "http://auth.test/", Audience, "Authority must be an https URL")]
+    [InlineData("Oidc", "notes", Issuer, "", "Audience is required")]
+    [InlineData("Local", "notes", null, null, "LocalUser:Id is required")]
+    public async Task MissingOrUnsafeSettings_RefuseToStart(string? mode, string? application, string? authority, string? audience, string expected)
     {
         var settings = new Dictionary<string, string?>
         {
             ["MarbleStudio:Auth:Mode"] = mode,
             ["MarbleStudio:Auth:Application"] = application,
-            ["MarbleStudio:Auth:Authority"] = "http://auth.test/",
-            ["MarbleStudio:Auth:Audience"] = Audience,
+            ["MarbleStudio:Auth:Authority"] = authority,
+            ["MarbleStudio:Auth:Audience"] = audience,
         };
 
         var failure = await Should.ThrowAsync<OptionsValidationException>(() => StartAsync(settings));
@@ -208,22 +259,24 @@ public sealed class AuthenticationTests
         ["MarbleStudio:Auth:Application"] = "notes",
     };
 
-    private static string CreateToken(DateTime expires, string audience = Audience, string issuer = Issuer, SecurityKey? key = null) =>
-        new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+    private static string CreateToken(DateTime expires, string audience = Audience, string issuer = Issuer, SecurityKey? key = null, string? subject = "u-7")
+    {
+        var claims = new Dictionary<string, object> { ["name"] = "Bob", ["groups"] = TokenGroups };
+        if (subject is not null)
+        {
+            claims["sub"] = subject;
+        }
+        return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
             Issuer = issuer,
             Audience = audience,
             IssuedAt = expires.AddMinutes(-30),
             NotBefore = expires.AddMinutes(-30),
             Expires = expires,
-            Claims = new Dictionary<string, object>
-            {
-                ["sub"] = "u-7",
-                ["name"] = "Bob",
-                ["groups"] = TokenGroups,
-            },
+            Claims = claims,
             SigningCredentials = new SigningCredentials(key ?? SigningKey, SecurityAlgorithms.RsaSha256),
         });
+    }
 
     private static HttpClient BearerClient(WebApplication app, string? token)
     {

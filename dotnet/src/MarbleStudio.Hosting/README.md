@@ -77,11 +77,14 @@ builder.AddMarbleStudioDefaults(options => options.UseAuthentication(roles => ro
 
 // …
 var api = app.MapGroup("/api").WithFluentValidation();
+api.ProducesAuthProblems();                             // 401 annoncé dans OpenAPI
 api.MapCurrentUser();                                   // GET /api/me, pour le front
 api.MapPost("/invoices", CreateInvoiceEndpoint.PostAsync).RequirePermission(Permissions.InvoicesWrite);
 ```
 
-Le code vérifie des **permissions**, jamais des rôles. Les rôles viennent des groupes Authentik nommés `<Application>-<rôle>` (`factures-admin` donne le rôle `admin`) ; les autres groupes sont ignorés. La table ci-dessus donne les permissions de chaque rôle, et chaque permission qu'elle nomme reçoit sa *policy* : `RequirePermission` répond 403 (Problem Details) sans elle, et une permission absente de la table fait échouer la requête. Sans utilisateur, la réponse est un 401 (Problem Details).
+Le code vérifie des **permissions**, jamais des rôles. Les rôles viennent des groupes Authentik nommés `<Application>-<rôle>` (`factures-admin` donne le rôle `admin`) ; les autres groupes sont ignorés. `Application` s'écrit en minuscules, chiffres et tirets simples, comme les groupes. Le préfixe ne distingue pas `notes` de `notes-pro` : dans `notes`, le groupe `notes-pro-admin` donne le rôle `pro-admin`, sans effet tant que la table de `notes` ne déclare pas ce rôle. La table ci-dessus donne les permissions de chaque rôle, et chaque permission qu'elle nomme reçoit sa *policy* : `RequirePermission` répond 403 (Problem Details) sans elle. Une route qui exige une permission absente de la table empêche l'app de démarrer. Sans utilisateur, la réponse est un 401 (Problem Details).
+
+OpenAPI annonce le 401 et le 403 des routes `RequirePermission`, et le 401 de `MapCurrentUser`. Pour les autres routes protégées par la règle par défaut, `ProducesAuthProblems()` sur leur groupe annonce le 401, que le client généré du front connaît alors.
 
 `ICurrentUser`, injecté dans un *handler*, est le seul accès à l'identité : `Id`, `Name` (l'identifiant à défaut), `Email`, `Roles`, `Permissions`, `HasPermission(…)`. Sur une route anonyme, `IsAuthenticated` vaut `false` et `Id` lève une exception. `MapCurrentUser()` répond `CurrentUserResponse` : l'identifiant, le nom, l'email, les rôles et les permissions, triés.
 
@@ -98,9 +101,9 @@ Le mode se choisit dans la configuration, section `MarbleStudio:Auth` :
 | Mode | Identité |
 |---|---|
 | `Oidc` | Jeton `Authorization: Bearer` émis par Authentik, vérifié par `JwtBearer` : signature, émetteur, audience, expiration. Claims `sub`, `name` (ou `preferred_username`), `email`, groupes |
-| `ForwardAuth` | En-têtes posés par Authentik via le middleware *forward-auth* de Traefik : `X-authentik-uid`, `-name` (ou `-username`), `-email`, `-groups` (séparés par `|`). **Ils ne sont fiables que si une NetworkPolicy ne laisse que Traefik joindre l'app** |
+| `ForwardAuth` | En-têtes posés par Authentik via le middleware *forward-auth* de Traefik : `X-authentik-uid`, `-name` (ou `-username`), `-email`, `-groups` (séparés par `|`). **Ils ne sont fiables qu'à deux conditions** : une NetworkPolicy ne laisse que Traefik joindre l'app, **et** chaque route de Traefik vers l'app applique le middleware *forward-auth*, dont `authResponseHeaders` liste les cinq en-têtes lus (`uid`, `name`, `username`, `email`, `groups`) pour que leurs valeurs remplacent celles du client. Une route sans ce middleware (un *webhook* public, par exemple) laisserait un client se déclarer n'importe qui |
 | `Local` | L'utilisateur fictif de `LocalUser`, pour chaque requête. **Refusé hors de l'environnement `Local`** : l'app ne démarre pas |
 
-Une configuration manquante ou dangereuse (mode absent, `Application` vide, `Authority` hors https, mode `Local` hors de l'environnement `Local`) arrête l'app au démarrage. La configuration est lue à la première requête, après celle de l'hôte : les tests peuvent la surcharger.
+Une configuration manquante ou dangereuse arrête l'app au démarrage : mode absent, `Application` vide ou mal formée, `Authority` hors https ou `Audience` vide en `Oidc`, mode `Local` hors de l'environnement `Local`, `LocalUser:Id` vide en `Local`. La configuration est lue après la construction de l'app (`Build()`), puis validée au démarrage : l'hôte et les tests peuvent encore la surcharger.
 
 En local, `appsettings.Local.json` choisit `Local` et décrit l'utilisateur ; changer ses rôles montre l'app telle qu'un autre profil la voit. L'impersonation (`X-Impersonate-User`) arrive avec la version suivante.

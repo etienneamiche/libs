@@ -1,10 +1,11 @@
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
 namespace MarbleStudio.Hosting.Authentication;
 
 /// <summary>Checked at startup: a missing or unsafe setting stops the app rather than leaving it open.</summary>
-internal sealed class AuthSettingsValidator(IHostEnvironment environment) : IValidateOptions<AuthSettings>
+internal sealed partial class AuthSettingsValidator(IHostEnvironment environment) : IValidateOptions<AuthSettings>
 {
     public ValidateOptionsResult Validate(string? name, AuthSettings options)
     {
@@ -16,6 +17,10 @@ internal sealed class AuthSettingsValidator(IHostEnvironment environment) : IVal
         if (string.IsNullOrWhiteSpace(options.Application))
         {
             errors.Add($"{AuthSettings.SectionName}:Application is required: it prefixes the Authentik groups.");
+        }
+        else if (!ApplicationName().IsMatch(options.Application))
+        {
+            errors.Add($"{AuthSettings.SectionName}:Application must be lowercase letters, digits and single hyphens, like the Authentik groups.");
         }
         switch (options.Mode)
         {
@@ -42,4 +47,7 @@ internal sealed class AuthSettingsValidator(IHostEnvironment environment) : IVal
         }
         return errors.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(errors);
     }
+
+    [GeneratedRegex("^[a-z0-9]+(-[a-z0-9]+)*$")]
+    private static partial Regex ApplicationName();
 }
