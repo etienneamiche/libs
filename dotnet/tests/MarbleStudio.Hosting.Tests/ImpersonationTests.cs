@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Shouldly;
 
@@ -356,14 +357,18 @@ public sealed class ImpersonationTests
 
     private sealed record LogEntry(LogLevel Level, string Message, IReadOnlyList<IReadOnlyDictionary<string, object?>> Scopes);
 
-    /// <summary>Keeps every entry with the scopes active when it was written.</summary>
+    /// <summary>
+    /// Keeps every entry of the impersonation middleware with the scopes active when it was written. Other
+    /// categories are dropped: the host writes its own warnings, which differ between systems.
+    /// </summary>
     private sealed class CapturingLoggerProvider : ILoggerProvider, ISupportExternalScope
     {
         private IExternalScopeProvider _scopes = new LoggerExternalScopeProvider();
 
         public ConcurrentQueue<LogEntry> Entries { get; } = new();
 
-        public ILogger CreateLogger(string categoryName) => new CapturingLogger(this);
+        public ILogger CreateLogger(string categoryName) =>
+            categoryName == typeof(ImpersonationMiddleware).FullName ? new CapturingLogger(this) : NullLogger.Instance;
 
         public void SetScopeProvider(IExternalScopeProvider scopeProvider) => _scopes = scopeProvider;
 
