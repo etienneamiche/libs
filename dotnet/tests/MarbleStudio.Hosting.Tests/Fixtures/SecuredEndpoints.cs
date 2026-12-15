@@ -13,9 +13,10 @@ internal static class SecuredEndpoints
 
     public static void MapSecured(this IEndpointRouteBuilder app)
     {
-        var api = app.MapGroup("/api").ProducesAuthProblems();
+        // ProducesAuthProblems on one route only: /api/me and the permission routes must declare their own 401.
+        var api = app.MapGroup("/api");
         api.MapCurrentUser();
-        api.MapGet("/profile", (ICurrentUser user) => TypedResults.Ok(user.Name));
+        api.MapGet("/profile", (ICurrentUser user) => TypedResults.Ok(user.Name)).ProducesAuthProblems();
         api.MapGet("/notes", () => TypedResults.Ok("read")).RequirePermission(Read);
         api.MapPost("/notes", () => TypedResults.Ok("written")).RequirePermission(Write);
         api.MapGet("/public", (ICurrentUser user) => TypedResults.Ok(user.IsAuthenticated ? user.Id : "anonymous")).AllowAnonymous();
