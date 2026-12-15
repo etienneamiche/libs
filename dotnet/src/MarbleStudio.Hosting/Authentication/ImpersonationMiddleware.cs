@@ -26,15 +26,16 @@ internal sealed partial class ImpersonationMiddleware(
         }
 
         var realId = real.FindFirstValue(UserPrincipal.IdClaim)!;
+        // Acting as oneself is no impersonation, with or without the permission.
+        if (string.Equals(targetId, realId, StringComparison.Ordinal))
+        {
+            await next(context);
+            return;
+        }
         if (!real.HasClaim(UserPrincipal.PermissionClaim, Impersonation.Permission))
         {
             LogRefused(logger, realId, targetId);
             await Problem(context, StatusCodes.Status403Forbidden, $"Impersonating needs the {Impersonation.Permission} permission.");
-            return;
-        }
-        if (string.Equals(targetId, realId, StringComparison.Ordinal))
-        {
-            await next(context);
             return;
         }
         if (UserDirectoryResolver.Resolve(context) is not { } directory)

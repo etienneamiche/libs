@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
 using MarbleStudio.Hosting.Authentication;
@@ -73,16 +74,29 @@ public sealed class ImpersonationTests
         search.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }
 
-    [Fact]
-    public async Task WithoutThePermission_Gives403Problem()
+    [Theory]
+    [InlineData("alice")]
+    [InlineData("carole")]
+    public async Task WithoutThePermission_Gives403Problem_EvenForATargetThatHasIt(string target)
     {
         await using var app = await StartLocalAsync("lecteur");
 
-        var response = await SendAsync(app.GetTestClient(), HttpMethod.Get, "/api/me", "alice");
+        var response = await SendAsync(app.GetTestClient(), HttpMethod.Get, "/api/me", target);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
         (await response.Content.ReadAsStringAsync(Token)).ShouldContain(Impersonation.Permission);
+    }
+
+    [Fact]
+    public async Task WithoutThePermission_TheOwnIdIsIgnored()
+    {
+        await using var app = await StartLocalAsync("lecteur");
+
+        var me = await GetJsonAsync(app, "/api/me", impersonate: "dev");
+
+        me.GetProperty("id").GetString().ShouldBe("dev");
+        me.GetProperty("impersonatedBy").ValueKind.ShouldBe(JsonValueKind.Null);
     }
 
     [Fact]
@@ -191,18 +205,46 @@ public sealed class ImpersonationTests
     }
 
     [Fact]
-    public async Task EveryImpersonatedRequest_IsLoggedWithBothUsers()
+    public async Task EveryImpersonatedRequest_IsLoggedAndTracedWithBothUsers()
     {
         var logs = new CapturingLoggerProvider();
-        await using var app = await StartLocalAsync(configure: builder =>
+        var activities = new ConcurrentQueue<Activity>();
+        using var listener = new ActivityListener
         {
-            builder.Logging.AddProvider(logs);
-            builder.Logging.AddFilter<CapturingLoggerProvider>(typeof(ImpersonationMiddleware).FullName, LogLevel.Information);
-        });
+            ShouldListenTo = source => source.Name == "Microsoft.AspNetCore",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = activities.Enqueue,
+        };
+        ActivitySource.AddActivityListener(listener);
+        await using var app = await StartLocalAsync(configure: builder => CaptureLogs(builder, logs));
 
         await SendAsync(app.GetTestClient(), HttpMethod.Get, "/api/notes", "alice");
 
-        logs.Messages.ShouldContain("User dev acts as alice: GET /api/notes");
+        var entry = logs.Entries.ShouldHaveSingleItem();
+        entry.Level.ShouldBe(LogLevel.Information);
+        entry.Message.ShouldBe("User dev acts as alice: GET /api/notes");
+        entry.Scopes.ShouldContain(scope => Equals(scope.GetValueOrDefault("UserId"), "alice") && Equals(scope.GetValueOrDefault("RealUserId"), "dev"));
+        activities.ShouldContain(activity =>
+            (string?)activity.GetTagItem("enduser.id") == "alice" && (string?)activity.GetTagItem("marblestudio.real_user.id") == "dev");
+    }
+
+    [Fact]
+    public async Task ARefusedImpersonation_IsLoggedAsAWarning()
+    {
+        var logs = new CapturingLoggerProvider();
+        await using var app = await StartLocalAsync("lecteur", builder => CaptureLogs(builder, logs));
+
+        await SendAsync(app.GetTestClient(), HttpMethod.Get, "/api/notes", "alice");
+
+        var entry = logs.Entries.ShouldHaveSingleItem();
+        entry.Level.ShouldBe(LogLevel.Warning);
+        entry.Message.ShouldBe("User dev tried to act as alice without the permission");
+    }
+
+    private static void CaptureLogs(WebApplicationBuilder builder, CapturingLoggerProvider logs)
+    {
+        builder.Logging.AddProvider(logs);
+        builder.Logging.AddFilter<CapturingLoggerProvider>(typeof(ImpersonationMiddleware).FullName, LogLevel.Information);
     }
 
     [Theory]
@@ -311,25 +353,44 @@ public sealed class ImpersonationTests
             Task.FromResult<IReadOnlyList<UserSummary>>([new UserSummary(user.Id, user.Name ?? user.Id, user.Email)]);
     }
 
-    private sealed class CapturingLoggerProvider : ILoggerProvider
-    {
-        public ConcurrentQueue<string> Messages { get; } = new();
+    private sealed record LogEntry(LogLevel Level, string Message, IReadOnlyList<IReadOnlyDictionary<string, object?>> Scopes);
 
-        public ILogger CreateLogger(string categoryName) => new CapturingLogger(Messages);
+    /// <summary>Keeps every entry with the scopes active when it was written.</summary>
+    private sealed class CapturingLoggerProvider : ILoggerProvider, ISupportExternalScope
+    {
+        private IExternalScopeProvider _scopes = new LoggerExternalScopeProvider();
+
+        public ConcurrentQueue<LogEntry> Entries { get; } = new();
+
+        public ILogger CreateLogger(string categoryName) => new CapturingLogger(this);
+
+        public void SetScopeProvider(IExternalScopeProvider scopeProvider) => _scopes = scopeProvider;
 
         public void Dispose()
         {
         }
 
-        private sealed class CapturingLogger(ConcurrentQueue<string> messages) : ILogger
+        private sealed class CapturingLogger(CapturingLoggerProvider provider) : ILogger
         {
             public IDisposable? BeginScope<TState>(TState state)
-                where TState : notnull => null;
+                where TState : notnull => provider._scopes.Push(state);
 
             public bool IsEnabled(LogLevel logLevel) => true;
 
-            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
-                messages.Enqueue(formatter(state, exception));
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            {
+                List<IReadOnlyDictionary<string, object?>> scopes = [];
+                provider._scopes.ForEachScope(
+                    (scope, list) =>
+                    {
+                        if (scope is IEnumerable<KeyValuePair<string, object>> pairs)
+                        {
+                            list.Add(pairs.ToDictionary(pair => pair.Key, pair => (object?)pair.Value, StringComparer.Ordinal));
+                        }
+                    },
+                    scopes);
+                provider.Entries.Enqueue(new LogEntry(logLevel, formatter(state, exception), scopes));
+            }
         }
     }
 }
