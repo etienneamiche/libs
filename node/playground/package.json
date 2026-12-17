@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@hookform/resolvers": "^5.9.2",
+    "@hookform/resolvers": "^7.0.0",
     "@marblestudio/ui": "workspace:*",
     "i18next": "^27.2.11",
     "lucide-react": "^1.88.0",
