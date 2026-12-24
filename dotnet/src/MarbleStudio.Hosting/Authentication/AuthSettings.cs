@@ -7,13 +7,13 @@ internal sealed class AuthSettings
 
     public AuthenticationMode? Mode { get; set; }
 
-    /// <summary>The app name: Authentik groups named <c>&lt;Application&gt;-&lt;role&gt;</c> give the roles.</summary>
+    /// <summary>The app name: Authelia groups named <c>&lt;Application&gt;-&lt;role&gt;</c> give the roles.</summary>
     public string? Application { get; set; }
 
-    /// <summary>Oidc: the Authentik issuer, whose discovery document gives the signing keys.</summary>
+    /// <summary>Oidc: the Authelia issuer, whose discovery document gives the signing keys.</summary>
     public string? Authority { get; set; }
 
-    /// <summary>Oidc: the expected audience, the client id of the app in Authentik.</summary>
+    /// <summary>Oidc: the expected audience, the client id of the app in Authelia.</summary>
     public string? Audience { get; set; }
 
     /// <summary>Oidc: the claim carrying the groups.</summary>

@@ -1,7 +1,7 @@
 namespace MarbleStudio.Hosting.Authentication;
 
 /// <summary>
-/// The permissions granted by each role of the app. Roles come from the Authentik groups
+/// The permissions granted by each role of the app. Roles come from the Authelia groups
 /// <c>&lt;app&gt;-&lt;role&gt;</c>; the code checks permissions, never roles.
 /// </summary>
 public sealed class RolePermissions

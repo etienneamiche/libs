@@ -266,7 +266,7 @@ public sealed class ImpersonationTests
 
     private static readonly Dictionary<string, string> ForwardAuthAdmin = new()
     {
-        [ForwardAuthHandler.UidHeader] = "u-1",
+        [ForwardAuthHandler.UserHeader] = "u-1",
         [ForwardAuthHandler.GroupsHeader] = "notes-admin",
     };
 

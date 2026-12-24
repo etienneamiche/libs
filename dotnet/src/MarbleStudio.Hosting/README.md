@@ -82,7 +82,7 @@ api.MapCurrentUser();                                   // GET /api/me, pour le 
 api.MapPost("/invoices", CreateInvoiceEndpoint.PostAsync).RequirePermission(Permissions.InvoicesWrite);
 ```
 
-Le code vérifie des **permissions**, jamais des rôles. Les rôles viennent des groupes Authentik nommés `<Application>-<rôle>` (`factures-admin` donne le rôle `admin`) ; les autres groupes sont ignorés. `Application` s'écrit en minuscules, chiffres et tirets simples, comme les groupes. Le préfixe ne distingue pas `notes` de `notes-pro` : dans `notes`, le groupe `notes-pro-admin` donne le rôle `pro-admin`, sans effet tant que la table de `notes` ne déclare pas ce rôle. La table ci-dessus donne les permissions de chaque rôle, et chaque permission qu'elle nomme reçoit sa *policy* : `RequirePermission` répond 403 (Problem Details) sans elle. Une route qui exige une permission absente de la table empêche l'app de démarrer. Sans utilisateur, la réponse est un 401 (Problem Details).
+Le code vérifie des **permissions**, jamais des rôles. Les rôles viennent des groupes Authelia nommés `<Application>-<rôle>` (`factures-admin` donne le rôle `admin`) ; les autres groupes sont ignorés. `Application` s'écrit en minuscules, chiffres et tirets simples, comme les groupes. Le préfixe ne distingue pas `notes` de `notes-pro` : dans `notes`, le groupe `notes-pro-admin` donne le rôle `pro-admin`, sans effet tant que la table de `notes` ne déclare pas ce rôle. La table ci-dessus donne les permissions de chaque rôle, et chaque permission qu'elle nomme reçoit sa *policy* : `RequirePermission` répond 403 (Problem Details) sans elle. Une route qui exige une permission absente de la table empêche l'app de démarrer. Sans utilisateur, la réponse est un 401 (Problem Details).
 
 OpenAPI annonce le 401 et le 403 des routes `RequirePermission`, et le 401 de `MapCurrentUser`. Pour les autres routes protégées par la règle par défaut, `ProducesAuthProblems()` sur leur groupe annonce le 401, que le client généré du front connaît alors.
 
@@ -93,17 +93,21 @@ Le mode se choisit dans la configuration, section `MarbleStudio:Auth` :
 | Clé | Rôle |
 |---|---|
 | `Mode` | `Oidc`, `ForwardAuth` ou `Local` |
-| `Application` | Préfixe des groupes Authentik de l'app |
-| `Authority`, `Audience` | `Oidc` : l'émetteur Authentik (https), dont le document de découverte donne les clés de signature, et l'identifiant du client |
+| `Application` | Préfixe des groupes Authelia de l'app |
+| `Authority`, `Audience` | `Oidc` : l'émetteur Authelia (https), dont le document de découverte donne les clés de signature, et l'identifiant du client |
 | `GroupsClaim` | `Oidc` : la *claim* des groupes, `groups` par défaut |
 | `LocalUser` | `Local` : `Id`, `Name`, `Email` et `Roles` (sans le préfixe) de l'utilisateur fictif |
 | `LocalDirectory` | `Local` : l'annuaire fictif de l'impersonation (voir plus bas) |
 
 | Mode | Identité |
 |---|---|
-| `Oidc` | Jeton `Authorization: Bearer` émis par Authentik, vérifié par `JwtBearer` : signature, émetteur, audience, expiration. Claims `sub`, `name` (ou `preferred_username`), `email`, groupes |
-| `ForwardAuth` | En-têtes posés par Authentik via le middleware *forward-auth* de Traefik : `X-authentik-uid`, `-name` (ou `-username`), `-email`, `-groups` (séparés par `|`). **Ils ne sont fiables qu'à deux conditions** : une NetworkPolicy ne laisse que Traefik joindre l'app, **et** chaque route de Traefik vers l'app applique le middleware *forward-auth*, dont `authResponseHeaders` liste les cinq en-têtes lus (`uid`, `name`, `username`, `email`, `groups`) pour que leurs valeurs remplacent celles du client. Une route sans ce middleware (un *webhook* public, par exemple) laisserait un client se déclarer n'importe qui |
+| `Oidc` | Jeton `Authorization: Bearer` émis par Authelia, vérifié par `JwtBearer` : signature, émetteur, audience, expiration. Claims `sub`, `name` (ou `preferred_username`), `email`, groupes |
+| `ForwardAuth` | En-têtes posés par Authelia via le middleware *forward-auth* de Traefik : `Remote-User` (l'identifiant), `Remote-Name`, `Remote-Email`, `Remote-Groups` (séparés par des virgules). **Ils ne sont fiables qu'à deux conditions** : une NetworkPolicy ne laisse que Traefik joindre l'app, **et** chaque route de Traefik vers l'app applique le middleware *forward-auth*, dont `authResponseHeaders` liste ces quatre en-têtes pour que leurs valeurs remplacent celles du client. Une route sans ce middleware (un *webhook* public, par exemple) laisserait un client se déclarer n'importe qui |
 | `Local` | L'utilisateur fictif de `LocalUser`, pour chaque requête. **Refusé hors de l'environnement `Local`** : l'app ne démarre pas |
+
+En `ForwardAuth`, l'identifiant est le nom du compte : renommer un compte dans Authelia en fait un autre utilisateur. En `Oidc`, c'est le `sub` d'Authelia, un identifiant opaque : une app qui passe d'un mode à l'autre ne reconnaît plus ses utilisateurs.
+
+Le mode `Oidc` n'a pas encore été essayé avec Authelia, dont les jetons d'accès sont opaques par défaut : le client doit y demander des jetons JWT, avec les *claims* ci-dessus.
 
 Une configuration manquante ou dangereuse arrête l'app au démarrage : mode absent, `Application` vide ou mal formée, `Authority` hors https ou `Audience` vide en `Oidc`, mode `Local` hors de l'environnement `Local`, `LocalUser:Id` vide en `Local`, `Id` vide ou répété dans `LocalDirectory` en `Local`. La configuration est lue après la construction de l'app (`Build()`), puis validée au démarrage : l'hôte et les tests peuvent encore la surcharger.
 
@@ -138,4 +142,4 @@ api.MapUserDirectory();                                 // GET /api/users?search
 ]
 ```
 
-Dans les autres modes, l'app enregistre son `IUserDirectory` (`builder.Services.AddSingleton<IUserDirectory, …>()`). L'annuaire d'Authentik viendra en phase 11 ; d'ici là, l'impersonation n'existe qu'en local.
+Dans les autres modes, l'app enregistre son `IUserDirectory` (`builder.Services.AddSingleton<IUserDirectory, …>()`). L'annuaire commun aux apps viendra en phase 11 ; d'ici là, l'impersonation n'existe qu'en local.
