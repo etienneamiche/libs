@@ -18,7 +18,7 @@ namespace MarbleStudio.Hosting.Tests;
 
 public sealed class AuthenticationTests
 {
-    private const string Issuer = "https://auth.test/application/o/notes/";
+    private const string Issuer = "https://auth.example.test";
     private const string Audience = "notes-client";
 
     private static readonly string[] TokenGroups = ["notes-editeur", "autre-admin"];
@@ -113,6 +113,22 @@ public sealed class AuthenticationTests
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         me.GetProperty("name").GetString().ShouldBe("alice");
         Strings(me, "roles").ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("Remote-User", "bob")]
+    [InlineData("Remote-Groups", "notes-admin")]
+    public async Task ForwardAuth_WithAHeaderSentTwice_Gives401(string header, string second)
+    {
+        await using var app = await StartAsync(ForwardAuthSettings());
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/me");
+        request.Headers.Add("Remote-User", "alice");
+        request.Headers.Add("Remote-Groups", "notes-lecteur");
+        request.Headers.Add(header, second);
+
+        var response = await app.GetTestClient().SendAsync(request, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
     [Fact]

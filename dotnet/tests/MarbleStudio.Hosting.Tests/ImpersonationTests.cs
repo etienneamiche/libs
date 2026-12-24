@@ -150,7 +150,7 @@ public sealed class ImpersonationTests
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         me.GetProperty("id").GetString().ShouldBe("u-9");
         Strings(me, "permissions").ShouldBe([SecuredEndpoints.Write]);
-        me.GetProperty("impersonatedBy").GetProperty("id").GetString().ShouldBe("u-1");
+        me.GetProperty("impersonatedBy").GetProperty("id").GetString().ShouldBe("admin");
     }
 
     [Fact]
@@ -266,8 +266,8 @@ public sealed class ImpersonationTests
 
     private static readonly Dictionary<string, string> ForwardAuthAdmin = new()
     {
-        [ForwardAuthHandler.UserHeader] = "u-1",
-        [ForwardAuthHandler.GroupsHeader] = "notes-admin",
+        ["Remote-User"] = "admin",
+        ["Remote-Groups"] = "notes-admin",
     };
 
     private static Task<WebApplication> StartLocalAsync(string role = "admin", Action<WebApplicationBuilder>? configure = null)

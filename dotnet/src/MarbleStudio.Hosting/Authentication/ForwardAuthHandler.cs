@@ -24,9 +24,17 @@ internal sealed class ForwardAuthHandler(
     public const string EmailHeader = "Remote-Email";
     public const string GroupsHeader = "Remote-Groups";
 
+    private static readonly string[] IdentityHeaders = [UserHeader, NameHeader, EmailHeader, GroupsHeader];
+
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         var headers = Request.Headers;
+        // Authelia sends each header once. Two values would be joined by a comma, the separator of the groups.
+        if (IdentityHeaders.Any(header => headers[header].Count > 1))
+        {
+            return Task.FromResult(AuthenticateResult.Fail("An identity header was sent twice."));
+        }
+
         var id = headers[UserHeader].ToString();
         if (string.IsNullOrWhiteSpace(id))
         {
