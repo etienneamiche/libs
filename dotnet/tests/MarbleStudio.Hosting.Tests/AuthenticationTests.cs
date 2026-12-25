@@ -18,7 +18,7 @@ namespace MarbleStudio.Hosting.Tests;
 
 public sealed class AuthenticationTests
 {
-    private const string Issuer = "https://auth.test/application/o/notes/";
+    private const string Issuer = "https://auth.example.test";
     private const string Audience = "notes-client";
 
     private static readonly string[] TokenGroups = ["notes-editeur", "autre-admin"];
@@ -77,23 +77,72 @@ public sealed class AuthenticationTests
     }
 
     [Fact]
-    public async Task ForwardAuth_ReadsTheAuthentikHeaders_AndKeepsOnlyTheGroupsOfTheApp()
+    public async Task ForwardAuth_ReadsTheAutheliaHeaders_AndKeepsOnlyTheGroupsOfTheApp()
     {
         await using var app = await StartAsync(ForwardAuthSettings());
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/me");
-        request.Headers.Add(ForwardAuthHandler.UidHeader, "u-42");
-        request.Headers.Add(ForwardAuthHandler.UsernameHeader, "alice");
-        request.Headers.Add(ForwardAuthHandler.EmailHeader, "alice@example.test");
-        request.Headers.Add(ForwardAuthHandler.GroupsHeader, "notes-lecteur|factures-admin|notes-|authentik Admins");
+        // The names and the format are a contract with Authelia: written out, not taken from the handler.
+        request.Headers.Add("Remote-User", "alice");
+        request.Headers.Add("Remote-Name", "Alice Martin");
+        request.Headers.Add("Remote-Email", "alice@example.test");
+        request.Headers.Add("Remote-Groups", "notes-lecteur,factures-admin,notes-,admins");
 
         var response = await app.GetTestClient().SendAsync(request, Token);
         var me = JsonElement.Parse(await response.Content.ReadAsStringAsync(Token));
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        me.GetProperty("id").GetString().ShouldBe("u-42");
-        me.GetProperty("name").GetString().ShouldBe("alice");
+        me.GetProperty("id").GetString().ShouldBe("alice");
+        me.GetProperty("name").GetString().ShouldBe("Alice Martin");
+        me.GetProperty("email").GetString().ShouldBe("alice@example.test");
         Strings(me, "roles").ShouldBe(["lecteur"]);
         Strings(me, "permissions").ShouldBe([SecuredEndpoints.Read]);
+    }
+
+    [Fact]
+    public async Task ForwardAuth_WithTheAccountNameOnly_UsesItAsTheName_AndGivesNoRole()
+    {
+        await using var app = await StartAsync(ForwardAuthSettings());
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/me");
+        request.Headers.Add("Remote-User", "alice");
+        request.Headers.Add("Remote-Name", "");
+        request.Headers.Add("Remote-Groups", "");
+
+        var response = await app.GetTestClient().SendAsync(request, Token);
+        var me = JsonElement.Parse(await response.Content.ReadAsStringAsync(Token));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        me.GetProperty("name").GetString().ShouldBe("alice");
+        Strings(me, "roles").ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("Remote-User", "bob")]
+    [InlineData("Remote-Groups", "notes-admin")]
+    public async Task ForwardAuth_WithAHeaderSentTwice_Gives401(string header, string second)
+    {
+        await using var app = await StartAsync(ForwardAuthSettings());
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/me");
+        request.Headers.Add("Remote-User", "alice");
+        request.Headers.Add("Remote-Groups", "notes-lecteur");
+        request.Headers.Add(header, second);
+
+        var response = await app.GetTestClient().SendAsync(request, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task ForwardAuth_IgnoresTheHeadersThatTraefikDoesNotReplace()
+    {
+        await using var app = await StartAsync(ForwardAuthSettings());
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/me");
+        request.Headers.Add("X-authentik-uid", "alice");
+        request.Headers.Add("X-authentik-groups", "notes-lecteur");
+        request.Headers.Add("Remote_User", "alice");
+
+        var response = await app.GetTestClient().SendAsync(request, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
     [Fact]
@@ -233,7 +282,7 @@ public sealed class AuthenticationTests
         },
         configure: builder => builder.Services.Configure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, jwt =>
         {
-            // The discovery document of Authentik, without the network.
+            // The discovery document of Authelia, without the network.
             var configuration = new OpenIdConnectConfiguration { Issuer = Issuer };
             configuration.SigningKeys.Add(SigningKey);
             jwt.Configuration = configuration;

@@ -6,8 +6,8 @@ using Microsoft.Extensions.Options;
 namespace MarbleStudio.Hosting.Authentication;
 
 /// <summary>
-/// Reads the identity headers set by Authentik through Traefik. They can be trusted only because a
-/// NetworkPolicy lets nothing but Traefik reach the app.
+/// Reads the identity headers set by Authelia through Traefik. They can be trusted only because a
+/// NetworkPolicy lets nothing but Traefik reach the app, and because Traefik replaces the four of them in each request.
 /// </summary>
 internal sealed class ForwardAuthHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,
@@ -18,24 +18,31 @@ internal sealed class ForwardAuthHandler(
     : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
     public const string SchemeName = "MarbleStudio.ForwardAuth";
-    public const string UidHeader = "X-authentik-uid";
-    public const string UsernameHeader = "X-authentik-username";
-    public const string NameHeader = "X-authentik-name";
-    public const string EmailHeader = "X-authentik-email";
-    public const string GroupsHeader = "X-authentik-groups";
+    // The account name, which is also the id: Authelia sends no other stable identifier.
+    public const string UserHeader = "Remote-User";
+    public const string NameHeader = "Remote-Name";
+    public const string EmailHeader = "Remote-Email";
+    public const string GroupsHeader = "Remote-Groups";
+
+    private static readonly string[] IdentityHeaders = [UserHeader, NameHeader, EmailHeader, GroupsHeader];
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         var headers = Request.Headers;
-        var id = headers[UidHeader].ToString();
+        // Authelia sends each header once. Two values would be joined by a comma, the separator of the groups.
+        if (IdentityHeaders.Any(header => headers[header].Count > 1))
+        {
+            return Task.FromResult(AuthenticateResult.Fail("An identity header was sent twice."));
+        }
+
+        var id = headers[UserHeader].ToString();
         if (string.IsNullOrWhiteSpace(id))
         {
             return Task.FromResult(AuthenticateResult.NoResult());
         }
 
-        var name = headers[NameHeader].ToString() is { Length: > 0 } fullName ? fullName : headers[UsernameHeader].ToString();
-        var groups = headers[GroupsHeader].ToString().Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var principal = UserPrincipal.Create(SchemeName, id, name, headers[EmailHeader].ToString(), groups, settings.Value, rolePermissions);
+        var groups = headers[GroupsHeader].ToString().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var principal = UserPrincipal.Create(SchemeName, id, headers[NameHeader].ToString(), headers[EmailHeader].ToString(), groups, settings.Value, rolePermissions);
         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(principal, SchemeName)));
     }
 }

@@ -16,11 +16,11 @@ internal sealed partial class AuthSettingsValidator(IHostEnvironment environment
         }
         if (string.IsNullOrWhiteSpace(options.Application))
         {
-            errors.Add($"{AuthSettings.SectionName}:Application is required: it prefixes the Authentik groups.");
+            errors.Add($"{AuthSettings.SectionName}:Application is required: it prefixes the Authelia groups.");
         }
         else if (!ApplicationName().IsMatch(options.Application))
         {
-            errors.Add($"{AuthSettings.SectionName}:Application must be lowercase letters, digits and single hyphens, like the Authentik groups.");
+            errors.Add($"{AuthSettings.SectionName}:Application must be lowercase letters, digits and single hyphens, like the Authelia groups.");
         }
         switch (options.Mode)
         {
