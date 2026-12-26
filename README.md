@@ -5,7 +5,7 @@ Bibliothèques communes de l'écosystème `services`, en monorepo. Chaque paquet
 | Dossier | Contenu |
 |---|---|
 | `node/ui` | `@marblestudio/ui` : thèmes, palettes et composants |
-| `node/playground` | Le *playground* de thèmes : tous les composants, dans chaque thème, palette et mode |
+| `node/playground` | Le *playground* de thèmes : tous les composants, dans chaque thème, palette et mode. [En ligne](https://etienneamiche.github.io/libs/), republié à chaque fusion dans `main` |
 | `dotnet/src/MarbleStudio.Hosting` | `MarbleStudio.Hosting` : le socle des backends .NET (logs, OpenTelemetry, erreurs, validation, sondes, OpenAPI, `ServiceResult`, authentification, permissions et impersonation) |
 | `dotnet/src/MarbleStudio.Migrator` | `MarbleStudio.Migrator` : l'exécutable de migration commun (DbUp, PostgreSQL), publié en image sur GHCR |
 

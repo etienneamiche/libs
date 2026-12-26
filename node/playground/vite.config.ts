@@ -4,7 +4,7 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  // Relative paths, so the built page also works from a subfolder (GitHub Pages, phase 10).
+  // Relative paths, so the built page also works from a subfolder (GitHub Pages).
   base: './',
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
   // The block services/repos.yaml gives to libs (ports registry, services cadrage §3).

@@ -1,0 +1,64 @@
+# Publie le playground de thèmes sur GitHub Pages (https://etienneamiche.github.io/libs/), à chaque fusion dans main
+# qui touche node/, ou à la main (onglet Actions).
+# La construction exécute le code des dépendances : elle tourne en lecture seule. La mise en ligne, seule à écrire,
+# n'exécute aucun code du dépôt.
+name: pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'node/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+# Une mise en ligne commencée va à son terme ; de celles qui attendent, seule la dernière reste.
+concurrency: pages
+
+jobs:
+  build:
+    name: Construction
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+        working-directory: node
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: node/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: node/.node-version
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:ui
+      - run: pnpm --filter @marblestudio/playground build
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: node/playground/dist
+
+  deploy:
+    name: Mise en ligne
+    needs: build
+    # Une autre branche se construit, à la main, mais ne se publie pas.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

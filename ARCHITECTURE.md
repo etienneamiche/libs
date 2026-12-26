@@ -9,7 +9,7 @@ Les bibliothèques communes de l'écosystème `services`, en un seul dépôt pub
 | Paquet | Dossier | Rôle |
 |---|---|---|
 | `@marblestudio/ui` | `node/ui` | Feuille de base Tailwind v4, thèmes `tech`, `app` et `spare` avec leurs palettes, catalogue des thèmes et hook `useAppearance`, composants shadcn/ui communs, bouton de signalement `FeedbackButton`, utilitaire `cn` |
-| `@marblestudio/playground` (privé) | `node/playground` | App Vite : la galerie des composants, dans chaque thème, palette et mode |
+| `@marblestudio/playground` (privé) | `node/playground` | App Vite : la galerie des composants, dans chaque thème, palette et mode, publiée sur GitHub Pages par `.github/workflows/pages.yml` |
 | `MarbleStudio.Migrator` (image `marblestudio-migrator`) | `dotnet/src/MarbleStudio.Migrator` | Exécutable de migration commun des apps : applique sur PostgreSQL, avec DbUp, les scripts `NNNN.<issue>.<slug>.sql` d'un dossier, une transaction par script, et les note dans `public.schema_versions` |
 | `MarbleStudio.Hosting` | `dotnet/src/MarbleStudio.Hosting` | Socle des backends .NET 11 : logs JSON, OpenTelemetry (export à la demande), Problem Details, identifiant de trace, validation FluentValidation des minimal APIs (filtre de route, `WithFluentValidation`), sondes `/healthz` et `/ready`, OpenAPI et Scalar en local, `ServiceResult` et sa traduction en `TypedResults`, authentification (`Oidc`, `ForwardAuth`, `Local`), `ICurrentUser` et permissions dérivées des groupes Authelia, impersonation (`X-Impersonate-User`, annuaire `IUserDirectory`) |
 
