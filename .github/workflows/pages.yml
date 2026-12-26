@@ -1,3 +1,4 @@
+# Fichier de ce dépôt, pas géré par le harness.
 # Publie le playground de thèmes sur GitHub Pages (https://etienneamiche.github.io/libs/), à chaque fusion dans main
 # qui touche node/, ou à la main (onglet Actions).
 # La construction exécute le code des dépendances : elle tourne en lecture seule. La mise en ligne, seule à écrire,
@@ -15,8 +16,9 @@ on:
 
 permissions: {}
 
-# Une mise en ligne commencée va à son terme ; de celles qui attendent, seule la dernière reste.
-concurrency: pages
+# Une file par branche : une mise en ligne commencée va à son terme, et le lancement d'une autre branche ne prend pas
+# sa place. De celles qui attendent, seule la dernière reste.
+concurrency: pages-${{ github.ref }}
 
 jobs:
   build:
