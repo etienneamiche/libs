@@ -34,6 +34,7 @@
     "card": "Carte",
     "fields": "Champs",
     "overlays": "Superpositions",
+    "appearance": "Apparence",
     "feedback": "Signalement",
     "loading": "Chargement",
     "variant": {
@@ -93,6 +94,7 @@
     "tooltipText": "Une infobulle",
     "toastOpen": "Afficher une notification",
     "toastText": "Modifications enregistrées",
+    "appearanceLabel": "Choisir l'apparence",
     "feedbackLabel": "Signaler un problème",
     "feedbackUnavailable": "Le signalement arrivera avec le service feedback",
     "feedbackOpened": "Formulaire de signalement ouvert",

@@ -21,7 +21,7 @@ export function App() {
         onModeChange={setMode}
       />
       <main className="mx-auto w-full max-w-5xl p-6">
-        <Gallery />
+        <Gallery theme={theme} />
       </main>
       <Toaster containerLabel={t('toaster.label')} closeLabel={t('toaster.close')} closeButton />
     </TooltipProvider>

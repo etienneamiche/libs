@@ -19,7 +19,7 @@ Dans la feuille principale de l'app, la base puis **un seul** thème, choisi à 
 
 Un thème est un design complet (sauf `spare`, qui garde le look shadcn) : ses règles ciblent les `data-slot` et `data-variant` des composants, et il importe ses polices (Fontsource). Chaque palette existe en clair et en sombre. Un test vérifie, pour chacune, que les variables de shadcn sont toutes définies en oklch, que chaque paire texte/fond de `textPairs` garde un contraste d'au moins 4,5:1 et chaque bord de champ (`edgePairs`) 3:1.
 
-Le thème, la palette et le mode s'appliquent par `useAppearance`, qui pose `data-theme`, `data-palette` et la classe `dark` sur `<html>` et retient le choix de l'utilisateur dans le navigateur. Le mode `system` suit celui du système :
+Le thème, la palette et le mode s'appliquent par `useAppearance`, qui pose `data-theme`, `data-palette` et la classe `dark` sur `<html>` et retient le choix de l'utilisateur dans le navigateur. Le mode `system` suit celui du système. Tous les appels du hook dans la page partagent le même choix, et un changement fait dans un autre onglet est suivi. Si le navigateur bloque le stockage, le choix tient jusqu'à la fermeture de la page :
 
 ```tsx
 import { useAppearance } from '@marblestudio/ui';
@@ -27,7 +27,7 @@ import { useAppearance } from '@marblestudio/ui';
 const { palette, setPalette, mode, setMode } = useAppearance('tech');
 ```
 
-Sans `data-theme` sur `<html>`, la feuille du thème n'agit pas, et `useAppearance` ne le pose qu'après le premier rendu : l'app l'écrit donc aussi dans son `index.html` (`<html lang="fr" data-theme="tech">`), pour que la première image soit déjà dans le thème.
+Sans `data-theme` sur `<html>`, la feuille du thème n'agit pas, et `useAppearance` ne le pose, avec la palette et le mode, qu'au premier affichage du contenu : l'app l'écrit donc aussi dans son `index.html` (`<html lang="fr" data-theme="tech">`), pour que la page soit déjà dans le thème pendant le chargement du script.
 
 `themeCatalog` liste les thèmes et leurs palettes ; `themeNames`, `defaultPalette(theme)` et `isPalette(theme, value)` en dérivent, avec les types `ThemeName`, `PaletteName` et `AppearanceMode`.
 
@@ -50,6 +50,18 @@ import { Button, FeedbackButton } from '@marblestudio/ui';
 ```
 
 Aucun texte n'est écrit en dur : un libellé ou un texte lu par un lecteur d'écran passe par une prop (`closeLabel` de `DialogContent`, `containerLabel` et `closeLabel` de `Toaster`, par exemple), traduit par l'app.
+
+**`AppearanceMenu`**, le choix du mode : un bouton icône, qui montre le mode courant et ouvre un menu clair, sombre ou système. Il appelle `useAppearance` lui-même ; `theme` est le thème de l'app :
+
+```tsx
+<AppearanceMenu
+  theme="tech"
+  label={t('appearance.label')}
+  lightLabel={t('appearance.light')}
+  darkLabel={t('appearance.dark')}
+  systemLabel={t('appearance.system')}
+/>;
+```
 
 **`FeedbackButton`**, le bouton de signalement (cadrage §10) : sans `onReport`, il reste indisponible, et `unavailableReason` explique pourquoi, au survol, au focus, au clic ou au toucher, et aux lecteurs d'écran. Il ne soumet jamais un formulaire. Le service `feedback` lui donnera son `onReport`.
 
