@@ -41,6 +41,18 @@ describe('App', () => {
     expect(screen.queryByRole('button', { name: 'Rally' })).not.toBeInTheDocument();
   });
 
+  it('keeps the toolbar and the appearance menu in step', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: "Choisir l'apparence" }));
+    await user.click(screen.getByRole('menuitemradio', { name: 'Sombre' }));
+    expect(pressed('Sombre')).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'Clair' }));
+    await user.click(screen.getByRole('button', { name: "Choisir l'apparence" }));
+    expect(screen.getByRole('menuitemradio', { checked: true })).toHaveAccessibleName('Clair');
+  });
+
   it('shows every component group', () => {
     render(<App />);
     for (const name of [
@@ -51,6 +63,7 @@ describe('App', () => {
       'Champs',
       'Formulaire',
       'Superpositions',
+      'Apparence',
     ]) {
       expect(screen.getByRole('heading', { name })).toBeVisible();
     }

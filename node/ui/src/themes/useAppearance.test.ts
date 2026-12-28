@@ -11,6 +11,7 @@ describe('useAppearance', () => {
     root.removeAttribute('data-palette');
     root.classList.remove('dark');
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('starts on the default palette and the system mode', () => {
@@ -89,6 +90,51 @@ describe('useAppearance', () => {
     localStorage.setItem('marblestudio.appearance.tech', '{"palette":"neon","mode":"sepia"}');
     const { result } = renderHook(() => useAppearance('tech'));
     expect(result.current.palette).toBe('aero');
+    expect(result.current.mode).toBe('system');
+  });
+
+  it('shares one choice between every call in the page', () => {
+    const first = renderHook(() => useAppearance('tech'));
+    const second = renderHook(() => useAppearance('tech'));
+    act(() => first.result.current.setMode('dark'));
+    act(() => second.result.current.setPalette('rally'));
+    for (const { result } of [first, second]) {
+      expect(result.current.mode).toBe('dark');
+      expect(result.current.palette).toBe('rally');
+    }
+  });
+
+  it('follows a change made in another tab', () => {
+    const { result } = renderHook(() => useAppearance('tech'));
+    const key = 'marblestudio.appearance.tech';
+    act(() => {
+      localStorage.setItem(key, '{"palette":"rally","mode":"dark"}');
+      window.dispatchEvent(new StorageEvent('storage', { key }));
+    });
+    expect(result.current.palette).toBe('rally');
+    expect(root).toHaveClass('dark');
+  });
+
+  it('keeps the choice until the page closes when the storage is blocked', () => {
+    const blocked = () => {
+      throw new DOMException('Blocked', 'SecurityError');
+    };
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+    const first = renderHook(() => useAppearance('tech'));
+    act(() => first.result.current.setMode('dark'));
+    expect(root).toHaveClass('dark');
+    first.unmount();
+
+    const { result, rerender } = renderHook(() => useAppearance('tech'));
+    expect(result.current.mode).toBe('dark');
+
+    // Once a choice is saved again, nothing is left in memory.
+    vi.restoreAllMocks();
+    act(() => result.current.setMode('light'));
+    expect(result.current.mode).toBe('light');
+    localStorage.clear();
+    rerender();
     expect(result.current.mode).toBe('system');
   });
 });

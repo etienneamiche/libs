@@ -1,4 +1,5 @@
 export { Alert, AlertDescription, AlertTitle } from './components/alert.js';
+export { AppearanceMenu, type AppearanceMenuProps } from './components/appearance-menu.js';
 export { Badge, type BadgeProps, badgeVariants } from './components/badge.js';
 export { Button, type ButtonProps, buttonVariants } from './components/button.js';
 export {

@@ -2,6 +2,7 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
+  AppearanceMenu,
   Badge,
   Button,
   Card,
@@ -47,6 +48,7 @@ import {
   Skeleton,
   Switch,
   Textarea,
+  type ThemeName,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -77,7 +79,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** Every component of @marblestudio/ui, in its variants and states. */
-export function Gallery() {
+export function Gallery({ theme }: { theme: ThemeName }) {
   const { t } = useTranslation();
   const ids = {
     name: useId(),
@@ -309,6 +311,16 @@ export function Gallery() {
         <Button variant="outline" onClick={() => toast(t('gallery.toastText'))}>
           {t('gallery.toastOpen')}
         </Button>
+      </Section>
+
+      <Section title={t('gallery.appearance')}>
+        <AppearanceMenu
+          theme={theme}
+          label={t('gallery.appearanceLabel')}
+          lightLabel={t('toolbar.mode.light')}
+          darkLabel={t('toolbar.mode.dark')}
+          systemLabel={t('toolbar.mode.system')}
+        />
       </Section>
 
       <Section title={t('gallery.feedback')}>
