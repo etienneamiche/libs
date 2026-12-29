@@ -42,6 +42,11 @@ const expected = [
   ),
 ].sort();
 
+/** The scroll bar thumb of the base stylesheet; its track is transparent, over any of the surfaces. */
+const thumb =
+  /scrollbar-color: var\(--([a-z-]+)\) transparent;/.exec(read('styles.css'))?.[1] ?? '';
+const surfaces = ['background', 'card', 'popover', 'muted', 'secondary', 'accent', 'sidebar'];
+
 /** What the browser sees for a theme, a palette (or none: the default) and a mode. */
 function resolved(css: string, theme: string, palette: string | undefined, dark: boolean) {
   const root = `:root[data-theme="${theme}"]`;
@@ -56,6 +61,12 @@ function resolved(css: string, theme: string, palette: string | undefined, dark:
   }
   return resolveVariables(merged);
 }
+
+it('gives the browser the mode of the page', () => {
+  const css = read('styles.css');
+  expect(css).toMatch(/:root \{[^}]*color-scheme: light;/);
+  expect(css).toMatch(/:root\.dark \{[^}]*color-scheme: dark;/);
+});
 
 describe.each(themeNames)('%s theme', (theme) => {
   const css = (sources[theme] ?? []).map(read).join('\n');
@@ -86,6 +97,12 @@ describe.each(themeNames)('%s theme', (theme) => {
 
     it.each(edgePairs)(`keeps %s on %s at ${minEdgeContrast}:1 or more`, (edge, bg) => {
       expect(contrastRatio(vars.get(edge) ?? '', vars.get(bg) ?? '')).toBeGreaterThanOrEqual(
+        minEdgeContrast,
+      );
+    });
+
+    it.each(surfaces)(`keeps the scroll bar on %s at ${minEdgeContrast}:1 or more`, (surface) => {
+      expect(contrastRatio(vars.get(thumb) ?? '', vars.get(surface) ?? '')).toBeGreaterThanOrEqual(
         minEdgeContrast,
       );
     });

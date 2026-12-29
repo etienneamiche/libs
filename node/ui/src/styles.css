@@ -52,8 +52,19 @@
 }
 
 @layer base {
+  /* What the browser draws itself (scroll bars, native fields) follows the mode, on the element
+     whose class switches the palettes. In this layer, a Tailwind class of the app wins. */
+  :root {
+    color-scheme: light;
+    scrollbar-color: var(--muted-foreground) transparent;
+  }
+  :root.dark {
+    color-scheme: dark;
+  }
   * {
     @apply border-border outline-ring/50;
+    /* Not inherited, unlike scrollbar-color. */
+    scrollbar-width: thin;
   }
   body {
     @apply bg-background text-foreground;
