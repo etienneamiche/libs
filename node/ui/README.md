@@ -29,6 +29,8 @@ const { palette, setPalette, mode, setMode } = useAppearance('tech');
 
 Sans `data-theme` sur `<html>`, la feuille du thème n'agit pas, et `useAppearance` ne le pose, avec la palette et le mode, qu'au premier affichage du contenu : l'app l'écrit donc aussi dans son `index.html` (`<html lang="fr" data-theme="tech">`), pour que la page soit déjà dans le thème pendant le chargement du script.
 
+Les barres de défilement et les champs natifs suivent aussi le mode : `styles.css` pose `color-scheme` et des barres fines, aux couleurs du thème. Une classe de l'app l'emporte (`[scrollbar-width:none]` pour masquer une barre) ; les règles `::-webkit-scrollbar` sont ignorées par les navigateurs récents.
+
 `themeCatalog` liste les thèmes et leurs palettes ; `themeNames`, `defaultPalette(theme)` et `isPalette(theme, value)` en dérivent, avec les types `ThemeName`, `PaletteName` et `AppearanceMode`.
 
 ## Importer un thème shadcn
